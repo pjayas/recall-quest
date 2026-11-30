@@ -779,6 +779,108 @@ details.box-card summary{cursor:pointer}
  .nt-chip{padding:8px 14px}.conf-btn{padding:9px 15px}
  .td-item input[type="checkbox"]{width:22px;height:22px;margin-top:1px}
 }
+
+/* Custom Time Editor & All-Clear Fanfare */
+.pill.done{cursor:pointer}
+.td-time-ed{
+ display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;
+ background:var(--input);border:1px solid var(--line-strong);
+ border-radius:8px;padding:3px 6px;
+}
+.td-ampm{
+ display:inline-flex;background:var(--soft);border-radius:6px;padding:2px;gap:2px;
+}
+.td-ampm button{
+ border:0;background:transparent;color:var(--muted);
+ font-size:12px;font-weight:600;padding:4px 8px;border-radius:5px;line-height:1.2;
+}
+.td-ampm button.on{
+ background:var(--paper);color:var(--blue);box-shadow:var(--shadow);
+}
+.td-time-ed select{
+ border:0;background:transparent;color:var(--ink);
+ font:inherit;font-size:13px;font-weight:600;padding:3px 2px;cursor:pointer;
+}
+.td-time-ed select:disabled{opacity:.4;cursor:default}
+.td-time-ed select:focus{outline:none}
+.td-time-clr{
+ border:0;background:none;color:var(--muted);font-size:12px;padding:3px 6px;border-radius:4px;line-height:1;
+}
+.td-time-clr:hover{background:var(--soft);color:var(--red)}
+@media(pointer:coarse){
+ .td-ampm button{padding:6px 11px;font-size:12.5px}
+ .td-time-ed select{padding:5px 3px;font-size:14px}
+}
+.todo-fanfare{
+ position:fixed;inset:0;z-index:9998;
+ display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 50% 46%,rgba(255,214,120,.24) 0%,rgba(22,20,36,.74) 54%,rgba(12,11,22,.86) 100%);
+ backdrop-filter:blur(4px);
+ opacity:0;transition:opacity .45s ease;cursor:pointer;padding:24px;
+}
+.todo-fanfare.show{opacity:1}
+.todo-fanfare.out{opacity:0;pointer-events:none}
+.tf-rings{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.tf-ring{
+ position:absolute;width:150px;height:150px;border-radius:50%;
+ border:2px solid rgba(255,224,130,.7);
+ box-shadow:0 0 28px rgba(255,210,100,.4);
+ animation:tfWave 2s cubic-bezier(.16,.84,.44,1) forwards;opacity:0;
+}
+.tf-ring.r2{animation-delay:.28s;border-color:rgba(110,231,183,.6)}
+.tf-ring.r3{animation-delay:.56s;border-color:rgba(253,164,175,.55)}
+@keyframes tfWave{
+ 0%{transform:scale(.35);opacity:.92}
+ 100%{transform:scale(6.4);opacity:0}
+}
+.tf-card{
+ position:relative;z-index:2;text-align:center;color:#fff;
+ padding:34px 40px;border-radius:24px;
+ background:linear-gradient(150deg,rgba(255,255,255,.15),rgba(255,255,255,.05));
+ border:1px solid rgba(255,228,150,.4);
+ box-shadow:0 24px 64px rgba(0,0,0,.46),0 0 64px rgba(246,196,83,.24);
+ transform:translateY(26px) scale(.84);
+ transition:transform .55s cubic-bezier(.18,1.25,.32,1);
+ max-width:min(440px,92vw);
+}
+.todo-fanfare.show .tf-card{transform:translateY(0) scale(1)}
+.tf-badge{
+ display:inline-flex;align-items:center;justify-content:center;
+ width:76px;height:76px;border-radius:50%;margin-bottom:14px;
+ background:radial-gradient(circle at 35% 30%,#fff6cc,#f2b84b 62%,#b9781b 100%);
+ box-shadow:0 0 36px rgba(247,201,94,.7),inset 0 2px 6px rgba(255,255,255,.75);
+ font-size:36px;
+ animation:tfPop .72s cubic-bezier(.2,1.4,.35,1) both;
+}
+@keyframes tfPop{
+ 0%{transform:scale(0) rotate(-25deg)}
+ 70%{transform:scale(1.12) rotate(6deg)}
+ 100%{transform:scale(1) rotate(0)}
+}
+.tf-eyebrow{
+ font-size:12px;font-weight:800;letter-spacing:.26em;
+ color:#fde68a;margin-bottom:6px;text-transform:uppercase;
+}
+.tf-title{
+ font-size:clamp(24px,6vw,34px);font-weight:800;line-height:1.25;
+ letter-spacing:-.02em;margin:0 0 10px;
+ background:linear-gradient(180deg,#ffffff 22%,#fde68a 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 2px 12px rgba(0,0,0,.35));
+}
+.tf-sub{
+ font-size:14.5px;color:rgba(255,255,255,.9);font-weight:500;margin:0 0 16px;line-height:1.55;
+}
+.tf-pill{
+ display:inline-block;padding:6px 16px;border-radius:99px;
+ background:rgba(253,230,138,.18);border:1px solid rgba(253,230,138,.48);
+ color:#fef3c7;font-size:13px;font-weight:700;
+}
+.tf-hint{margin-top:16px;font-size:11.5px;color:rgba(255,255,255,.58)}
+@media(prefers-reduced-motion:reduce){
+ .tf-ring,.tf-badge{animation:none!important}
+ .todo-fanfare,.tf-card{transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -1903,6 +2005,131 @@ function confetti(){
  })(t0);
 }
 $("swPct").onclick=()=>{if((SH[tdDay||today()]||0)>=GOAL)goalCelebrate()};
+// ---- 모든 계획 완료 전체 화면 팡파레 (공부 시간 완료와 다른 불꽃놀이+별빛 스타일) ----
+let activeTodoFanfare=null;
+function todoCelebrate(count,dayStr){
+ if(activeTodoFanfare)activeTodoFanfare();
+ const isToday=!dayStr||dayStr===today();
+ const dayText=isToday?"오늘":dayLabel(dayStr).replace(" · 오늘","");
+ toast(`✨ ${dayText}의 계획 ${count}개를 모두 완료했어요!`,null,null,5500);
+ const stopFw=todoFireworks();
+ const o=document.createElement("div");
+ o.className="todo-fanfare";
+ o.setAttribute("role","status");
+ o.setAttribute("aria-live","polite");
+ o.innerHTML=`<div class="tf-rings" aria-hidden="true"><span class="tf-ring"></span><span class="tf-ring r2"></span><span class="tf-ring r3"></span></div><div class="tf-card"><div class="tf-badge" aria-hidden="true">🏆</div><div class="tf-eyebrow">ALL CLEAR</div><h2 class="tf-title">${esc(dayText)}의 계획 모두 완료!</h2><p class="tf-sub">세워 둔 계획을 끝까지 해냈어요.<br>멋진 하루를 완성했습니다.</p><span class="tf-pill">✦ ${count}개 계획 100% 달성 ✦</span><div class="tf-hint">화면을 누르면 바로 닫혀요</div></div>`;
+ document.body.appendChild(o);
+ requestAnimationFrame(()=>o.classList.add("show"));
+ let closed=false;
+ const close=()=>{
+  if(closed)return;closed=true;
+  clearTimeout(tAuto);
+  removeEventListener("keydown",onKey);
+  o.classList.add("out");
+  stopFw();
+  setTimeout(()=>o.remove(),480);
+  if(activeTodoFanfare===close)activeTodoFanfare=null;
+ };
+ const onKey=e=>{if(e.key==="Escape")close()};
+ o.onclick=close;
+ addEventListener("keydown",onKey);
+ const tAuto=setTimeout(close,4000);
+ activeTodoFanfare=close;
+}
+function todoFireworks(){
+ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return()=>{};
+ const c=document.createElement("canvas");
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ let W=innerWidth,H=innerHeight;
+ c.width=Math.floor(W*dpr);c.height=Math.floor(H*dpr);
+ c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999";
+ document.body.appendChild(c);
+ const x=c.getContext("2d");x.scale(dpr,dpr);
+ const palettes=[
+  ["#fffbeb","#fde68a","#f59e0b","#fbbf24"],
+  ["#ecfdf5","#6ee7b7","#34d399","#fde68a"],
+  ["#fff1f2","#fda4af","#fb7185","#fef08a"],
+  ["#f5f3ff","#c4b5fd","#a78bfa","#fde68a"]
+ ];
+ const schedule=[
+  {at:0,rx:.22,ry:.28,n:44,pal:0},
+  {at:180,rx:.78,ry:.25,n:44,pal:1},
+  {at:420,rx:.50,ry:.20,n:54,pal:0},
+  {at:720,rx:.26,ry:.68,n:40,pal:2},
+  {at:960,rx:.75,ry:.64,n:40,pal:3},
+  {at:1280,rx:.50,ry:.46,n:58,pal:0}
+ ];
+ const sparks=[],rings=[];
+ let nextIdx=0,stopped=false,rafId=0;
+ const spawn=(bx,by,n,palIdx)=>{
+  const pal=palettes[palIdx%palettes.length];
+  rings.push({x:bx,y:by,r:6,max:95+Math.random()*45,a:.85,c:pal[1]});
+  for(let i=0;i<n;i++){
+   const ang=(Math.PI*2*i)/n+(Math.random()-.5)*.22;
+   const sp=2.6+Math.random()*6.4;
+   const star=i%4===0;
+   sparks.push({
+    x:bx,y:by,px:bx,py:by,
+    vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,
+    g:star?.035:.075,drag:star?.965:.958,
+    life:0,max:1100+Math.random()*950,
+    size:star?(4.2+Math.random()*4.2):(1.8+Math.random()*2.3),
+    star,rot:Math.random()*Math.PI,vr:(Math.random()-.5)*.08,
+    tw:Math.random()*6.28,c:pal[i%pal.length]
+   });
+  }
+ };
+ const drawStar=(ctx,r)=>{
+  ctx.beginPath();
+  for(let i=0;i<8;i++){
+   const rad=i%2===0?r:r*.32,a=i*Math.PI/4;
+   if(i===0)ctx.moveTo(Math.cos(a)*rad,Math.sin(a)*rad);
+   else ctx.lineTo(Math.cos(a)*rad,Math.sin(a)*rad);
+  }
+  ctx.closePath();ctx.fill();
+ };
+ const t0=performance.now();let prev=t0;
+ function fr(now){
+  if(stopped)return;
+  const t=now-t0,dt=Math.min(32,now-prev);prev=now;
+  while(nextIdx<schedule.length&&t>=schedule[nextIdx].at){
+   const s=schedule[nextIdx++];
+   spawn(W*s.rx+(Math.random()-.5)*40,H*s.ry+(Math.random()-.5)*30,s.n,s.pal);
+  }
+  x.clearRect(0,0,W,H);
+  for(let i=rings.length-1;i>=0;i--){
+   const g=rings[i];g.r+=(g.max-g.r)*.11;g.a*=.91;
+   if(g.a<.02){rings.splice(i,1);continue}
+   x.save();x.globalAlpha=g.a;x.strokeStyle=g.c;x.lineWidth=2;
+   x.beginPath();x.arc(g.x,g.y,g.r,0,Math.PI*2);x.stroke();x.restore();
+  }
+  for(let i=sparks.length-1;i>=0;i--){
+   const p=sparks[i];p.life+=dt;
+   if(p.life>=p.max){sparks.splice(i,1);continue}
+   p.px=p.x;p.py=p.y;
+   p.vx*=p.drag;p.vy=p.vy*p.drag+p.g;
+   p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+   const prog=p.life/p.max;
+   const twinkle=p.star?(0.6+0.4*Math.sin(p.life*.025+p.tw)):1;
+   const alpha=Math.max(0,(1-prog*prog)*twinkle);
+   x.save();x.globalAlpha=alpha;
+   if(p.star){
+    x.translate(p.x,p.y);x.rotate(p.rot);
+    x.shadowColor=p.c;x.shadowBlur=10;x.fillStyle=p.c;
+    drawStar(x,p.size*(1-prog*.35));
+   }else{
+    x.strokeStyle=p.c;x.lineWidth=p.size;x.lineCap="round";
+    x.shadowColor=p.c;x.shadowBlur=6;
+    x.beginPath();x.moveTo(p.px,p.py);x.lineTo(p.x,p.y);x.stroke();
+   }
+   x.restore();
+  }
+  if(t<4300&&(nextIdx<schedule.length||sparks.length||rings.length))rafId=requestAnimationFrame(fr);
+  else c.remove();
+ }
+ rafId=requestAnimationFrame(fr);
+ return()=>{stopped=true;cancelAnimationFrame(rafId);c.remove()};
+}
 function swRender(){
  const sec=swSec(),ph=SW.ph,box=$("sw");
  if(ph==="study"&&ready&&fmt(new Date(SW.start))===today())goalCheck(Math.floor(sec/60),true);
@@ -1980,35 +2207,84 @@ document.querySelectorAll(".td-type-btn").forEach(b=>{
  b.onclick=()=>{tdType=b.dataset.type;syncTdType()};
 });
 
+function fmtTimeKo(t){
+ if(!t||!/^\d{2}:\d{2}$/.test(t))return t||"";
+ const[h,m]=t.split(":").map(Number),ap=h<12?"오전":"오후",h12=h%12||12;
+ return `${ap} ${h12}:${String(m).padStart(2,"0")}`;
+}
+function splitTime12(t){
+ if(!t||!/^\d{2}:\d{2}$/.test(t))return{ap:"am",h:"",m:"00"};
+ const[h,m]=t.split(":").map(Number);
+ return{ap:h<12?"am":"pm",h:String(h%12||12),m:String(m).padStart(2,"0")};
+}
+function joinTime24(ap,hStr,mStr){
+ if(!hStr)return"";
+ let h=parseInt(hStr,10);
+ if(isNaN(h)||h<1||h>12)return"";
+ if(ap==="am")h=h===12?0:h;
+ else h=h===12?12:h+12;
+ const m=Math.max(0,Math.min(59,parseInt(mStr||"0",10)||0));
+ return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+}
 let editTd=null;
 function makeEditRow(x){
  const r=document.createElement("div");r.className="td-item td-edit";
  const body=document.createElement("div");body.className="td-body";
  const txt=document.createElement("input");txt.className="td-e-in";txt.value=x.text;txt.setAttribute("aria-label","할 일 수정");
  const opts=document.createElement("div");opts.className="td-opts";opts.style.marginTop="8px";
- const tm=document.createElement("input");tm.type="time";tm.value=x.time||"";tm.className="td-e-sm";tm.setAttribute("aria-label","시간");
+
+ // 안정적인 오전/오후 + 시/분 커스텀 시간 선택기 (네이티브 input[type=time] 버그 해결)
+ const initT=splitTime12(x.time);
+ let ap=initT.ap;
+ const tmBox=document.createElement("div");tmBox.className="td-time-ed";
+ const apWrap=document.createElement("div");apWrap.className="td-ampm";apWrap.setAttribute("role","group");apWrap.setAttribute("aria-label","오전 오후 선택");
+ const amBtn=document.createElement("button");amBtn.type="button";amBtn.textContent="오전";
+ const pmBtn=document.createElement("button");pmBtn.type="button";pmBtn.textContent="오후";
+ const hSel=document.createElement("select");hSel.setAttribute("aria-label","시");
+ const hNone=document.createElement("option");hNone.value="";hNone.textContent="시간 없음";hSel.appendChild(hNone);
+ for(let i=1;i<=12;i++){const o=document.createElement("option");o.value=String(i);o.textContent=`${i}시`;hSel.appendChild(o)}
+ hSel.value=initT.h;
+ const mSel=document.createElement("select");mSel.setAttribute("aria-label","분");
+ for(let i=0;i<60;i++){const v=String(i).padStart(2,"0"),o=document.createElement("option");o.value=v;o.textContent=`${v}분`;mSel.appendChild(o)}
+ mSel.value=initT.m;
+ const clrBtn=document.createElement("button");clrBtn.type="button";clrBtn.className="td-time-clr";clrBtn.textContent="✕";clrBtn.title="시간 지우기";clrBtn.setAttribute("aria-label","시간 지우기");
+ const syncTm=()=>{
+  const hasH=!!hSel.value;
+  amBtn.classList.toggle("on",ap==="am");amBtn.setAttribute("aria-pressed",String(ap==="am"));
+  pmBtn.classList.toggle("on",ap==="pm");pmBtn.setAttribute("aria-pressed",String(ap==="pm"));
+  mSel.disabled=!hasH;
+  clrBtn.classList.toggle("hide",!hasH);
+ };
+ amBtn.onclick=()=>{ap="am";syncTm()};
+ pmBtn.onclick=()=>{ap="pm";syncTm()};
+ hSel.onchange=()=>{if(!hSel.value)mSel.value="00";syncTm()};
+ clrBtn.onclick=()=>{hSel.value="";mSel.value="00";syncTm()};
+ syncTm();
+ apWrap.append(amBtn,pmBtn);
+ tmBox.append(apWrap,hSel,mSel,clrBtn);
+
  const dt=document.createElement("input");dt.type="date";dt.value=x.date;dt.className="td-e-sm";dt.setAttribute("aria-label","날짜");
  const sel=document.createElement("select");sel.className="td-e-sm";sel.setAttribute("aria-label","유형");
  [["mit","🔥 핵심(MIT)"],["review","📖 공부"],["normal","🌱 가벼운 일"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;sel.appendChild(o)});
  sel.value=x.type||"normal";
  const cue=document.createElement("input");cue.className="td-e-in";cue.style.marginTop="8px";cue.placeholder="시작 단서 (선택)";cue.value=x.cue||"";cue.setAttribute("aria-label","시작 단서");
- opts.append(tm,dt,sel);
+ opts.append(tmBox,dt,sel);
  const btns=document.createElement("div");btns.className="actionrow";btns.style.marginTop="10px";
- const ok=document.createElement("button");ok.className="smallbtn primary xs";ok.textContent="저장";
- const no=document.createElement("button");no.className="smallbtn xs";no.textContent="취소";
+ const ok=document.createElement("button");ok.type="button";ok.className="smallbtn primary xs";ok.textContent="저장";
+ const no=document.createElement("button");no.type="button";no.className="smallbtn xs";no.textContent="취소";
  btns.append(ok,no);
  const save=()=>{
   const raw=txt.value.trim();if(!raw)return txt.focus();
-  let time=tm.value,text=raw;
+  let time=joinTime24(ap,hSel.value,mSel.value),text=raw;
   if(!time){const p=parseTime(raw);time=p.time;text=p.text}
-  const nd=dt.value||x.date,od=x.date;
+  const nd=dt.value||x.date;
   if(sel.value==="mit"&&mitCount(nd,x.id)>=MIT_MAX)return mitFull();
   Object.assign(x,{text,time,type:sel.value,cue:cue.value.trim()});moveTodo(x,nd);
   editTd=null;saveT();renderTodo();
  };
  const cancel=()=>{editTd=null;renderTodo()};
  ok.onclick=save;no.onclick=cancel;
- r.onkeydown=e=>{if(e.isComposing)return;if(e.key==="Enter"&&e.target.tagName!=="BUTTON"){e.preventDefault();save()}else if(e.key==="Escape")cancel()};
+ r.onkeydown=e=>{if(e.isComposing)return;if(e.key==="Enter"&&e.target.tagName!=="BUTTON"&&e.target.tagName!=="SELECT"){e.preventDefault();save()}else if(e.key==="Escape")cancel()};
  body.append(txt,opts,cue,btns);
  r.appendChild(body);
  setTimeout(()=>txt.focus(),0);
@@ -2019,11 +2295,18 @@ function makeTodoRow(x){
  const r=document.createElement("div");
  r.className="td-item"+(x.type==="mit"?" mit-item":x.type==="review"?" rev-item":" light-item")+(x.done?" done":"");
  const c=document.createElement("input");c.type="checkbox";c.checked=!!x.done;c.setAttribute("aria-label","완료");
- c.onchange=()=>{x.done=c.checked;saveT();renderTodo()};
+ c.onchange=()=>{
+  const dayList=T.filter(y=>y.date===x.date);
+  const wasAllDone=dayList.length>0&&dayList.every(y=>y.done);
+  x.done=c.checked;
+  const nowAllDone=dayList.length>0&&dayList.every(y=>y.done);
+  saveT();renderTodo();
+  if(!wasAllDone&&nowAllDone)todoCelebrate(dayList.length,x.date);
+ };
 
  const body=document.createElement("div");body.className="td-body";
  const row=document.createElement("div");row.className="td-row";
- if(x.time){const tm=document.createElement("span");tm.className="td-time";tm.textContent=x.time;row.appendChild(tm)}
+ if(x.time){const tm=document.createElement("span");tm.className="td-time";tm.textContent=fmtTimeKo(x.time);row.appendChild(tm)}
  if(x.type==="review"||x.type==="normal"||!x.type){const rv=x.type==="review",tg=document.createElement("span");tg.className="td-tag "+(rv?"review":"light");tg.textContent=rv?"공부":"가벼운 일";row.appendChild(tg)}
  const pc=postCount(x);
  if(pc){const pg=document.createElement("span");pg.className="td-tag moved"+(pc>=3?" hot":"");pg.textContent=`↪ ${pc}회 · ${shortD(x.moves[0].from)}부터`;pg.title=x.moves.map(m=>`${shortD(m.from)} → ${shortD(m.to)}`).join("\n");row.appendChild(pg)}
@@ -2065,8 +2348,10 @@ function renderTodo(){
  const l=T.filter(x=>x.date===tdDay).sort(sortFn);
  const mits=l.filter(x=>x.type==="mit"),revs=l.filter(x=>x.type==="review"),lights=l.filter(x=>x.type!=="mit"&&x.type!=="review");
  const doneCnt=l.filter(x=>x.done).length,tdPct=l.length?Math.round(doneCnt/l.length*100):0;
+ const allDone=l.length>0&&doneCnt===l.length;
  $("tdProg").textContent=l.length?`${doneCnt}/${l.length} 완료 (${tdPct}%)`:"할 일 없음";
- $("tdProg").classList.toggle("done",l.length>0&&doneCnt===l.length);
+ $("tdProg").classList.toggle("done",allDone);
+ $("tdProg").title=allDone?"눌러서 완료 팡파레 다시 보기":"";
  $("tdBar").style.width=tdPct+"%";
 
  const ghosts=T.filter(x=>x.date!==tdDay&&(x.moves||[]).some(m=>m.from===tdDay)).sort(sortFn);
@@ -2107,13 +2392,20 @@ function renderTodo(){
   });
  }
 }
+$("tdProg").onclick=()=>{
+ const d=tdDay||today(),l=T.filter(x=>x.date===d);
+ if(l.length>0&&l.every(x=>x.done))todoCelebrate(l.length,d);
+};
 function parseTime(t){
- const m=t.match(/(오전|오후|아침|저녁|밤)?\s*(\d{1,2})\s*(?::(\d{2})|시(?!간)\s*(?:(\d{1,2})\s*분)?)/);
+ const m=t.match(/(오전|오후|아침|낮|저녁|밤|새벽)?\s*(\d{1,2})\s*(?::(\d{2})|시(?!간)\s*(?:(\d{1,2})\s*분|(반))?)/);
  if(!m)return{time:"",text:t};
- let h=+m[2];const mm=+(m[3]||m[4]||0),pre=m[1];
+ let h=+m[2];const mm=m[5]?30:+(m[3]||m[4]||0),pre=m[1];
  if(h>23||mm>59)return{time:"",text:t};
- if(pre&&"오후저녁밤".includes(pre)&&h<12)h+=12;
-
+ if(pre){
+  if((pre==="오후"||pre==="저녁"||pre==="낮")&&h>=1&&h<12)h+=12;
+  else if(pre==="밤"){if(h===12)h=0;else if(h>=1&&h<12)h+=12}
+  else if((pre==="오전"||pre==="아침"||pre==="새벽")&&h===12)h=0;
+ }
  const rest=(t.slice(0,m.index)+" "+t.slice(m.index+m[0].length)).replace(/\s+/g," ").trim();
  return{time:String(h).padStart(2,"0")+":"+String(mm).padStart(2,"0"),text:rest||t};
 }
