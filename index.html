@@ -658,6 +658,13 @@ details.box-card summary{cursor:pointer}
 .rel-preview strong{display:block;margin-bottom:6px;color:var(--ink)}
 
 /* Modal Actions Hierarchy */
+.mh-r{display:flex;gap:6px}
+.modal.qe-on>*:not(.modalhead):not(.qe){display:none}
+.modal.qe-on #editQBtn{display:none}
+.qe{margin-top:14px}
+.qe-title{font-size:13px;font-weight:650;color:var(--ink);margin-bottom:12px}
+.qe .field textarea{min-height:70px}
+.qe-act{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
 .modalactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .action{
  border:1px solid var(--line-strong);background:var(--paper);border-radius:8px;
@@ -963,7 +970,7 @@ details.box-card summary{cursor:pointer}
 </div>
 
 <div class="modalback" id="modalback"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalquestion">
-<div class="modalhead"><span id="modalmeta">복습</span><button class="close" id="closeModal">닫기</button></div>
+<div class="modalhead"><span id="modalmeta">복습</span><span class="mh-r"><button class="close" id="editQBtn" title="이 문제 수정">✎ 수정</button><button class="close" id="closeModal">닫기</button></span></div>
 <div class="bar"><i id="lessonbar"></i></div>
 <div class="question" id="modalquestion"></div>
 <img id="modalimage" class="q-image hide" src="" alt="첨부 이미지">
@@ -993,6 +1000,14 @@ details.box-card summary{cursor:pointer}
 <button class="action primary hide" id="nextBtn">다음 (Enter)</button>
 </div>
 <div class="feedback" id="feedback"></div>
+<div class="qe hide" id="qeBox">
+<div class="qe-title">이 문제 수정</div>
+<div class="field"><label for="qeQ">문제</label><textarea id="qeQ"></textarea></div>
+<div class="field"><label for="qeA">정답</label><textarea id="qeA" style="min-height:140px"></textarea></div>
+<div class="field"><label for="qeK">키워드 (쉼표로 구분)</label><input id="qeK" type="text"></div>
+<div class="field"><label for="qeE">쉬운 설명 (선택)</label><textarea id="qeE"></textarea></div>
+<div class="qe-act"><button type="button" class="smallbtn" id="qeCancel">취소</button><button type="button" class="smallbtn primary" id="qeSave">저장 (Ctrl+Enter)</button></div>
+</div>
 </div></div>
 
 <div class="modalback" id="sumBack"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
@@ -1302,17 +1317,21 @@ function updateSug(){
  const s=suggest();document.querySelectorAll("[data-rate]").forEach(b=>b.classList.toggle("sug",b.dataset.rate===s));
  if(s){$("autoBtn").textContent=`체크 결과로 채점 완료 → ${KL[s]} (Enter)`;$("autoBtn").dataset.rate=s}
 }
-function revealAnswer(){
- if(!$("myAns").value.trim()){$("feedback").textContent="먼저 떠올린 내용을 적어주세요. 전혀 모르겠다면 '모름'이라고 적으면 됩니다.";$("myAns").focus();return}
- clearInterval(tick);
- $("mineBox").textContent=$("myAns").value;render("modalanswer",cur.a);
+function buildKw(pre){
  const kws=kwList(cur.keywords),box=$("kwBox");box.innerHTML="";
  kws.forEach(k=>{
   const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=k;
+  c.checked=!!(pre&&pre.has(k));l.classList.toggle("on",c.checked);
   l.append(c,document.createTextNode(k));
   c.onchange=()=>{l.classList.toggle("on",c.checked);updateSug()};box.appendChild(l);
  });
  $("kwWrap").classList.toggle("hide",!kws.length);$("autoBtn").classList.toggle("hide",!kws.length);
+}
+function revealAnswer(){
+ if(!$("myAns").value.trim()){$("feedback").textContent="먼저 떠올린 내용을 적어주세요. 전혀 모르겠다면 '모름'이라고 적으면 됩니다.";$("myAns").focus();return}
+ clearInterval(tick);
+ $("mineBox").textContent=$("myAns").value;render("modalanswer",cur.a);
+ const kws=kwList(cur.keywords);buildKw();
  // 관련 개념 연결 (스키마)
  const rels=findRelated(cur),rbox=$("relBox"),rprev=$("relPreview");
  rbox.innerHTML="";rprev.classList.add("hide");rprev.innerHTML="";
@@ -1339,7 +1358,7 @@ function revealAnswer(){
 }
 $("revealBtn").onclick=revealAnswer;
 $("autoBtn").onclick=()=>rate($("autoBtn").dataset.rate);
-const closeModal=()=>{if(rfT)flushRefresh();clearInterval(tick);$("modalback").classList.remove("open");locked=false;cur=null};
+const closeModal=()=>{qeShow(false);if(rfT)flushRefresh();clearInterval(tick);$("modalback").classList.remove("open");locked=false;cur=null};
 
 function advance(){if(qi<queue.length-1){qi++;openLesson(queue[qi])}else if(sess.n)showSummary();else closeModal()}
 function showExplain(){
@@ -1387,6 +1406,11 @@ function rate(k){
 document.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>rate(b.dataset.rate));
 addEventListener("keydown",e=>{
  if(!$("modalback").classList.contains("open"))return;
+ if(qeOpen()){
+  if(e.key==="Escape"){e.preventDefault();qeShow(false)}
+  else if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();$("qeSave").click()}
+  return;
+ }
  if(e.key==="Escape")return closeModal();
  const revealed=!$("reveal").classList.contains("hide");
  if(!revealed){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();revealAnswer()}return}
@@ -1394,6 +1418,32 @@ addEventListener("keydown",e=>{
  if(e.key==="1")rate("known");else if(e.key==="2")rate("partial");else if(e.key==="3")rate("missed");else if(e.key==="4")rate("confused");
  else if(e.key==="Enter"&&!$("autoBtn").classList.contains("hide")){e.preventDefault();rate($("autoBtn").dataset.rate)}
 });
+// ---- 복습 중 바로 문제 수정 ----
+const qeOpen=()=>!$("qeBox").classList.contains("hide");
+function qeShow(on){$("qeBox").classList.toggle("hide",!on);document.querySelector("#modalback .modal").classList.toggle("qe-on",on)}
+$("editQBtn").onclick=()=>{
+ if(!cur)return;
+ $("qeQ").value=cur.q;$("qeA").value=cur.a;$("qeK").value=kwList(cur.keywords).join(", ");$("qeE").value=cur.explain||"";
+ qeShow(true);$("qeQ").focus();
+};
+$("qeCancel").onclick=()=>{qeShow(false)};
+$("qeSave").onclick=()=>{
+ if(!cur)return;
+ const q=$("qeQ").value.trim(),a=$("qeA").value.trim(),kw=kwList($("qeK").value),ex=$("qeE").value.trim();
+ if(!q||!a)return toast("문제와 정답을 모두 입력해 주세요.");
+ if(Q.some(x=>x.subject===cur.subject&&x.q===q&&x.id!==cur.id))return toast("이 과목에 동일한 문제가 이미 있습니다.");
+ if(!ready)return cloud(()=>{});
+ const revealed=!$("reveal").classList.contains("hide"),keep=new Set([...document.querySelectorAll("#kwBox input:checked")].map(c=>c.value));
+ Object.assign(cur,{q,a,keywords:kw,explain:ex});
+ cloud(()=>setDoc(qDoc(cur.id),cur));
+ render("modalquestion",cur.q);
+ // 키워드가 바뀌었을 수 있으니 힌트를 처음 상태로
+ hintLv=0;$("hintBox").classList.add("hide");$("hintBox").textContent="";
+ $("hintBtn").classList.toggle("hide",!kw.length);$("hintBtn").disabled=false;$("hintBtn").textContent="힌트 보기";
+ if(revealed){render("modalanswer",cur.a);buildKw(keep);if(kw.length)updateSug();
+  if(!$("explainBox").classList.contains("hide")){if(ex)render("explainBody",ex)}}
+ qeShow(false);lazyRefresh();toast("문제를 수정했어요");
+};
 $("closeModal").onclick=closeModal;
 $("modalback").onclick=e=>{if(e.target===$("modalback"))closeModal()};
 
