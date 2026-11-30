@@ -508,23 +508,30 @@ a.smallbtn{text-decoration:none;display:inline-block}
 .badge.weak{background:var(--red-soft);color:var(--red)}
 .badge.new{background:var(--soft);color:var(--muted)}
 .ch-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;align-items:center}
-.ch-chip{border:1px solid var(--line);background:var(--input);color:var(--ink-2);border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:500;cursor:pointer;font-family:inherit}
-.ch-chip small{color:var(--muted);margin-left:5px;font-weight:500}
-.ch-chip:hover{background:var(--hover)}
+.ch-chip{border:1.5px solid var(--line-strong);background:var(--paper);color:var(--ink);border-radius:99px;padding:5px 13px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.ch-chip small{color:var(--ink-2);opacity:.75;margin-left:5px;font-weight:600}
+.ch-chip:hover{background:var(--hover);border-color:var(--green)}
 .ch-chip.on{background:var(--green);border-color:var(--green);color:#fff}
-.ch-chip.on small{color:rgba(255,255,255,.8)}
-.ch-chip.act{border-style:dashed;color:var(--muted)}
+.ch-chip.on small{color:#fff;opacity:.85}
+.ch-chip.act{background:var(--green-soft);border-color:var(--green);color:var(--green);font-weight:700}
+.ch-chip.act:hover{background:var(--green);color:#fff}
+.ch-chip.act.live{background:var(--green);color:#fff}
+:root[data-theme="dark"] .ch-chip.on,:root[data-theme="dark"] .ch-chip.act.live,:root[data-theme="dark"] .ch-chip.act:hover{color:#0f2218}
+:root[data-theme="dark"] .ch-chip.on small{color:#0f2218}
+:root[data-theme="dark"] .q-card.picked .q-pick{color:#0f2218}
 .ch-tag{display:inline-block;font-style:normal;font-size:11px;font-weight:650;color:var(--green);background:var(--green-soft);border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px}
-.move-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--green-line);background:var(--green-soft);border-radius:10px;font-size:12.5px;color:var(--ink-2)}
+.move-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:10px;border:1.5px solid var(--green);background:var(--green-soft);border-radius:10px;font-size:12.5px;color:var(--ink)}
+.move-bar b{color:var(--green);font-size:13px}
 .move-bar select{border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:12px;background:var(--input);color:var(--ink)}
 .q-card.picked{background:var(--green-soft)}
 .q-pick{width:18px;height:18px;border:1.5px solid var(--line-strong);border-radius:5px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:transparent;margin-right:2px}
 .q-card.picked .q-pick{background:var(--green);border-color:var(--green);color:#fff}
 .chm-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.chm-row input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;background:var(--input);color:var(--ink);min-width:0}
+.chm-row input{border:1.5px solid var(--line-strong);border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;background:var(--input);color:var(--ink);min-width:0}
+#chTitle{font-size:15px;font-weight:700;color:var(--ink)}
 .chm-no{width:64px;flex:none;text-align:center}
 .chm-name{flex:1}
-.chm-n{font-size:12px;color:var(--muted);white-space:nowrap;min-width:48px;text-align:right}
+.chm-n{font-size:12px;color:var(--ink-2);white-space:nowrap;min-width:48px;text-align:right}
 .chm-row .smallbtn{min-width:58px}
 .chm-add{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .emptylesson{padding:32px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.7}
@@ -1293,7 +1300,7 @@ function drawNodes(){
   const chip=(label,n,val)=>{const b=document.createElement("button");b.className="ch-chip"+(chflt===val?" on":"");b.innerHTML=`${esc(label)}<small>${n}</small>`;b.onclick=()=>{chflt=val;drawNodes()};bar.appendChild(b)};
   if(chs.length){chip("전체",all.length,"all");chs.forEach(c=>chip(chText(c),cnt(c.id),c.id));if(cnt("none"))chip("미분류",cnt("none"),"none")}
   const mg=document.createElement("button");mg.className="ch-chip act";mg.textContent=chs.length?"⚙ 챕터 관리":"＋ 챕터 만들기";mg.onclick=openChMgr;bar.appendChild(mg);
-  if(chs.length){const mv=document.createElement("button");mv.className="ch-chip act";mv.textContent=moveMode?"✓ 이동 끝내기":"↪ 문제를 챕터로 이동";mv.onclick=()=>{moveMode=!moveMode;moveSel.clear();drawNodes()};bar.appendChild(mv)}
+  if(chs.length){const mv=document.createElement("button");mv.className="ch-chip act";mv.textContent=moveMode?"✓ 이동 끝내기":"↪ 문제를 챕터로 이동";if(moveMode)mv.classList.add("live");mv.onclick=()=>{moveMode=!moveMode;moveSel.clear();drawNodes()};bar.appendChild(mv)}
  };
  const drawMove=()=>{
   const mb=$("moveBar");if(!moveMode){mb.innerHTML="";return}
