@@ -507,6 +507,26 @@ a.smallbtn{text-decoration:none;display:inline-block}
 .badge.known{background:var(--green-soft);color:var(--green)}
 .badge.weak{background:var(--red-soft);color:var(--red)}
 .badge.new{background:var(--soft);color:var(--muted)}
+.ch-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;align-items:center}
+.ch-chip{border:1px solid var(--line);background:var(--input);color:var(--ink-2);border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:500;cursor:pointer;font-family:inherit}
+.ch-chip small{color:var(--muted);margin-left:5px;font-weight:500}
+.ch-chip:hover{background:var(--hover)}
+.ch-chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.ch-chip.on small{color:rgba(255,255,255,.8)}
+.ch-chip.act{border-style:dashed;color:var(--muted)}
+.ch-tag{display:inline-block;font-style:normal;font-size:11px;font-weight:650;color:var(--green);background:var(--green-soft);border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+.move-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--green-line);background:var(--green-soft);border-radius:10px;font-size:12.5px;color:var(--ink-2)}
+.move-bar select{border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:12px;background:var(--input);color:var(--ink)}
+.q-card.picked{background:var(--green-soft)}
+.q-pick{width:18px;height:18px;border:1.5px solid var(--line-strong);border-radius:5px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:transparent;margin-right:2px}
+.q-card.picked .q-pick{background:var(--green);border-color:var(--green);color:#fff}
+.chm-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.chm-row input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;background:var(--input);color:var(--ink);min-width:0}
+.chm-no{width:64px;flex:none;text-align:center}
+.chm-name{flex:1}
+.chm-n{font-size:12px;color:var(--muted);white-space:nowrap;min-width:48px;text-align:right}
+.chm-row .smallbtn{min-width:58px}
+.chm-add{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .emptylesson{padding:32px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.7}
 
 /* Bank Panel */
@@ -937,6 +957,7 @@ details.box-card summary{cursor:pointer}
 <div class="box-card"><div class="box-header">AI로 한 번에 문제 만들기</div><div class="box-body">
 <p class="subtle">프롬프트를 복사해 AI에 보낸 뒤, 결과를 붙여넣고 등록하세요.</p>
 <div class="field"><label for="bSubj">과목 (AI 일괄 등록용)</label><select id="bSubj"></select></div>
+<div class="field"><label for="bCh">챕터 (선택 · 등록되는 문제를 모두 이 챕터로)</label><select id="bCh"></select></div>
 <div class="field"><textarea id="bulkInput" placeholder="AI가 만든 JSON을 붙여넣으세요"></textarea></div>
 <div class="field"><label for="bMax">문제 수 상한 (필요한 것만 만들도록 AI에 지시)</label><select id="bMax"><option>5</option><option selected>8</option><option>12</option><option>20</option></select></div>
 <div class="actionrow"><button class="smallbtn blue" id="copyPromptBtn">프롬프트 복사</button><button class="smallbtn primary" id="bulkAddBtn">한 번에 등록</button></div>
@@ -945,6 +966,7 @@ details.box-card summary{cursor:pointer}
 <details class="box-card" id="manualAdd"><summary class="box-header">직접 문제 추가 / 수정</summary>
 <div class="box-body" style="border-top:1px solid var(--line)">
 <div class="field"><label for="mSubj">과목</label><select id="mSubj"></select></div>
+<div class="field"><label for="mCh">챕터 (선택)</label><select id="mCh"></select></div>
 <div class="field"><label for="bQ">문제</label><input id="bQ" placeholder="예: 교착상태의 4가지 필요조건과 해결 방법을 서술하시오"></div>
 <div class="field"><label for="bA">정답 및 해설</label><textarea id="bA" style="min-height:70px"></textarea></div>
 <div class="field"><label for="bK">핵심 키워드 (쉼표로 구분)</label><input id="bK" placeholder="상호배제, 점유와 대기, 비선점, 환형 대기"></div>
@@ -1003,6 +1025,7 @@ details.box-card summary{cursor:pointer}
 <div class="qe hide" id="qeBox">
 <div class="qe-title">이 문제 수정</div>
 <div class="field"><label for="qeQ">문제</label><textarea id="qeQ"></textarea></div>
+<div class="field"><label for="qeC">챕터</label><select id="qeC"></select></div>
 <div class="field"><label for="qeA">정답</label><textarea id="qeA" style="min-height:140px"></textarea></div>
 <div class="field"><label for="qeK">키워드 (쉼표로 구분)</label><input id="qeK" type="text"></div>
 <div class="field"><label for="qeE">쉬운 설명 (선택)</label><textarea id="qeE"></textarea></div>
@@ -1010,6 +1033,11 @@ details.box-card summary{cursor:pointer}
 </div>
 </div></div>
 
+<div class="modalback" id="chBack"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="chTitle">
+<div class="modalhead"><span id="chTitle">챕터 관리</span><button class="close" id="chClose">닫기</button></div>
+<div class="subtle" id="chSub" style="margin-top:12px"></div>
+<div id="chRows"></div>
+</div></div>
 <div class="modalback" id="sumBack"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
 <div class="modalhead"><span id="sumTitle">복습 완료</span></div>
 <div id="sumBody"></div>
@@ -1087,7 +1115,7 @@ $("themeBtn").onclick=()=>{
 };
 syncTheme();
 
-let Q=[],R={},H={},uid=null,ready=false;
+let Q=[],R={},H={},CHAP={},uid=null,ready=false;
 let T=[],tdDay=null,ST={},tdType="mit",SH={},BH={},SS={},GOAL=240,D=[],N=[],notesOk=true;
 let sel=subjects[0].name,flt="all",dflt="all",queue=[],qi=0,cur=null,editId=null,locked=false,again=new Set(),retryList=[],retryRound=false,t0=0,tick=null;
 let hintLv=0,confLv=null;
@@ -1178,7 +1206,7 @@ function updateTop(){
  $("goalBar").style.width=(tg?Math.min(100,done/tg*100):0)+"%";
 }
 function selectSubject(name){
- sel=name;qsearch="";
+ sel=name;qsearch="";chflt="all";moveMode=false;moveSel.clear();
  if(!$("studyNav").classList.contains("active"))setNav("studyNav",false);
  renderSubjects();renderPath();
 }
@@ -1200,6 +1228,21 @@ function renderSubjects(){
  });
 }
 const status=q=>{const s=rec(q).status;return s==="known"?"known":s?"weak":"new"};
+// ---- 챕터 (과목별 번호+이름, 문제에는 chId 로 연결) ----
+let chflt="all",moveMode=false,moveSel=new Set(),qsortSet=false;
+const chDoc=()=>doc(fs,"vaults",uid,"meta","chapters");
+const chSort=(a,b)=>String(a.no).localeCompare(String(b.no),"ko",{numeric:true})||String(a.name).localeCompare(String(b.name),"ko");
+const chList=sb=>(CHAP[sb]||[]).slice().sort(chSort);
+const chOf=q=>(CHAP[q.subject]||[]).find(c=>c.id===q.chId)||null;
+const chText=c=>c?`${c.no}. ${c.name}`:"미분류";
+const saveCH=()=>cloud(()=>setDoc(chDoc(),{list:CHAP}));
+const chOpts=(sb,selId,none)=>`<option value="">${none||"챕터 없음"}</option>`+chList(sb).map(c=>`<option value="${esc(c.id)}"${c.id===selId?" selected":""}>${esc(chText(c))}</option>`).join("");
+const metaText=q=>{const c=chOf(q);return `${retryRound?"다시 풀기 · ":""}${q.subject}${c?" · "+chText(c):""} · ${qi+1} / ${queue.length}`};
+function fillCh(){
+ const m=$("mCh"),b=$("bCh");if(!m||!b)return;
+ const mv=m.value,bv=b.value;
+ m.innerHTML=chOpts($("mSubj").value,mv);b.innerHTML=chOpts($("bSubj").value,bv);
+}
 function renderPath(){
  const s=subjects.find(x=>x.name===sel)||subjects[0];
  $("pathTitle").innerHTML=`<i class="path-dot" style="background:${s.color}"></i><span>${esc(sel)} 전체 문제</span>`;
@@ -1214,37 +1257,119 @@ function drawNodes(){
  $("nodes").innerHTML=`<div class="unit-title"><span id="qCount"></span><div>
 <select id="dateSel" aria-label="날짜"><option value="all">전체 날짜</option>${dates.map(d=>`<option value="${d}">${d} (${all.filter(q=>dateOf(q)===d).length})</option>`).join("")}</select>
 <select id="fltSel" aria-label="필터"><option value="all">전체</option><option value="new">미학습</option><option value="weak">취약</option><option value="known">숙지완료</option></select>
-<select id="sortSel" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option><option value="mem">기억 낮은순</option><option value="weak">취약 먼저</option><option value="abc">가나다순</option></select>
+<select id="sortSel" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option><option value="mem">기억 낮은순</option><option value="weak">취약 먼저</option><option value="abc">가나다순</option><option value="ch">챕터순</option></select>
 <button class="smallbtn xs" id="shufBtn">섞어서 풀기</button>
-<button class="smallbtn xs" id="allBtn">전체 풀기</button></div></div><input class="nt-search" id="qSearch" placeholder="이 과목의 문제·정답·키워드 검색" aria-label="문제 검색"><div class="subtle">뱃지의 %는 추정 기억 유지율입니다. 85% 아래로 내려가면 오늘의 백지복습에 올라옵니다.</div><div class="q-list"></div>`;
- $("dateSel").value=dflt;$("fltSel").value=flt;$("sortSel").value=qsort;$("qSearch").value=qsearch;
+<button class="smallbtn xs" id="allBtn">전체 풀기</button></div></div><div class="ch-bar" id="chBar"></div><div id="moveBar"></div><input class="nt-search" id="qSearch" placeholder="이 과목의 문제·정답·키워드 검색" aria-label="문제 검색"><div class="subtle">뱃지의 %는 추정 기억 유지율입니다. 85% 아래로 내려가면 오늘의 백지복습에 올라옵니다.</div><div class="q-list"></div>`;
+ const chs=chList(sel),order=chs.map(c=>c.id);
+ if(chflt!=="all"&&chflt!=="none"&&!order.includes(chflt))chflt="all";
+ if(!chs.length){moveMode=false;moveSel.clear()}
+ const effSort=qsort==="ch"&&!chs.length?"new":(!qsortSet&&chs.length&&qsort==="new"?"ch":qsort);
+ $("dateSel").value=dflt;$("fltSel").value=flt;$("sortSel").value=effSort;$("qSearch").value=qsearch;
  let qs=[];
  const lbl={known:"숙지완료",weak:"취약",new:"미학습"},rank={weak:2,new:1,known:0},byNew=(a,b)=>(b.created||"0").localeCompare(a.created||"0");
- const cmps={new:byNew,old:(a,b)=>byNew(b,a),mem:(a,b)=>(ret(a)??2)-(ret(b)??2)||byNew(a,b),weak:(a,b)=>rank[status(b)]-rank[status(a)]||byNew(a,b),abc:(a,b)=>a.q.localeCompare(b.q,"ko")};
+ const cmps={new:byNew,old:(a,b)=>byNew(b,a),mem:(a,b)=>(ret(a)??2)-(ret(b)??2)||byNew(a,b),weak:(a,b)=>rank[status(b)]-rank[status(a)]||byNew(a,b),abc:(a,b)=>a.q.localeCompare(b.q,"ko"),ch:(a,b)=>{const ia=order.indexOf(a.chId),ib=order.indexOf(b.chId);return (ia<0?9999:ia)-(ib<0?9999:ib)||byNew(a,b)}};
  const fill=()=>{
   const k=qsearch.trim().toLowerCase();
-  qs=all.filter(q=>(flt==="all"||status(q)===flt)&&(dflt==="all"||dateOf(q)===dflt)&&(!k||(q.q+" "+q.a+" "+kwList(q.keywords).join(" ")).toLowerCase().includes(k))).sort(cmps[qsort]||byNew);
+  qs=all.filter(q=>(flt==="all"||status(q)===flt)&&(dflt==="all"||dateOf(q)===dflt)&&(chflt==="all"||(chflt==="none"?!chOf(q):q.chId===chflt))&&(!k||(q.q+" "+q.a+" "+kwList(q.keywords).join(" ")).toLowerCase().includes(k))).sort(cmps[effSort]||byNew);
   $("qCount").textContent=`문제 ${qs.length}개`+(qs.length!==all.length?` / 전체 ${all.length}`:"");
   const list=$("nodes").querySelector(".q-list");list.innerHTML="";
   if(!qs.length){list.innerHTML=`<div class="emptylesson">${k?"검색 결과가 없습니다.":"조건에 맞는 문제가 없습니다."}</div>`;return}
-  const grouped=qsort==="new"||qsort==="old";let last=null;
+  const grouped=effSort==="new"||effSort==="old",byCh=effSort==="ch";let last=null;
   qs.forEach((q,j)=>{
    const dt=dateOf(q);
-   if(grouped&&dt!==last){last=dt;const h=document.createElement("div");h.className="date-head";h.textContent=`${dt} · ${qs.filter(x=>dateOf(x)===dt).length}문제`;list.appendChild(h)}
+   if(byCh){const key=chOf(q)?q.chId:"";if(key!==last){last=key;const h=document.createElement("div");h.className="date-head";h.textContent=`${chText(chOf(q))} · ${qs.filter(x=>(chOf(x)?x.chId:"")===key).length}문제`;list.appendChild(h)}}
+    if(grouped&&dt!==last){last=dt;const h=document.createElement("div");h.className="date-head";h.textContent=`${dt} · ${qs.filter(x=>dateOf(x)===dt).length}문제`;list.appendChild(h)}
    const r=rec(q),kset=new Set(kwList(q.keywords)),miss=(r.miss||[]).filter(k=>kset.has(k)),flags=(r.overconf?"착각 주의 · ":"")+(r.confused?"이해 필요 · ":"")+(miss.length?"빠뜨린 키워드: "+esc(miss.join(", ")):"");
-   const c=document.createElement("button");c.className="q-card";
-   c.innerHTML=`<span class="q-text">${j+1}. ${esc(q.q)}${flags?`<small>${flags.replace(/ · $/,"")}</small>`:""}</span><span class="badge ${status(q)}">${lbl[status(q)]}${pct(q)}</span>`;
-   c.onclick=()=>startLesson(qs,j);list.appendChild(c);
+   const c=document.createElement("button");c.className="q-card"+(moveMode&&moveSel.has(q.id)?" picked":"");
+   const cq=chOf(q),tag=cq&&chflt==="all"&&effSort!=="ch"?`<em class="ch-tag">${esc(cq.no)}</em>`:"";
+   c.innerHTML=`${moveMode?'<span class="q-pick">✓</span>':""}<span class="q-text">${j+1}. ${tag}${esc(q.q)}${flags?`<small>${flags.replace(/ · $/,"")}</small>`:""}</span><span class="badge ${status(q)}">${lbl[status(q)]}${pct(q)}</span>`;
+   c.onclick=moveMode?()=>{moveSel.has(q.id)?moveSel.delete(q.id):moveSel.add(q.id);c.classList.toggle("picked");updMove()}:()=>startLesson(qs,j);list.appendChild(c);
   });
  };
+ const updMove=()=>{const e=$("mvCnt");if(e)e.textContent=`${moveSel.size}개 선택`};
+ const drawChBar=()=>{
+  const bar=$("chBar");bar.innerHTML="";
+  const cnt=id=>all.filter(q=>id==="none"?!chOf(q):q.chId===id).length;
+  const chip=(label,n,val)=>{const b=document.createElement("button");b.className="ch-chip"+(chflt===val?" on":"");b.innerHTML=`${esc(label)}<small>${n}</small>`;b.onclick=()=>{chflt=val;drawNodes()};bar.appendChild(b)};
+  if(chs.length){chip("전체",all.length,"all");chs.forEach(c=>chip(chText(c),cnt(c.id),c.id));if(cnt("none"))chip("미분류",cnt("none"),"none")}
+  const mg=document.createElement("button");mg.className="ch-chip act";mg.textContent=chs.length?"⚙ 챕터 관리":"＋ 챕터 만들기";mg.onclick=openChMgr;bar.appendChild(mg);
+  if(chs.length){const mv=document.createElement("button");mv.className="ch-chip act";mv.textContent=moveMode?"✓ 이동 끝내기":"↪ 문제를 챕터로 이동";mv.onclick=()=>{moveMode=!moveMode;moveSel.clear();drawNodes()};bar.appendChild(mv)}
+ };
+ const drawMove=()=>{
+  const mb=$("moveBar");if(!moveMode){mb.innerHTML="";return}
+  mb.innerHTML=`<div class="move-bar"><b id="mvCnt"></b><button class="smallbtn xs" id="mvAll">보이는 문제 모두 선택</button><button class="smallbtn xs" id="mvNone">선택 해제</button><span>→</span><select id="mvTo" aria-label="옮길 챕터">${chOpts(sel,"","미분류 (챕터 없음)")}</select><button class="smallbtn xs primary" id="mvGo">이동</button></div>`;
+  $("mvAll").onclick=()=>{qs.forEach(q=>moveSel.add(q.id));fill();updMove()};
+  $("mvNone").onclick=()=>{moveSel.clear();fill();updMove()};
+  $("mvGo").onclick=()=>{
+   if(!moveSel.size)return toast("옮길 문제를 먼저 골라 주세요");
+   if(!ready)return cloud(()=>{});
+   const to=$("mvTo").value,list=Q.filter(q=>moveSel.has(q.id));
+   list.forEach(q=>{if(to)q.chId=to;else delete q.chId});
+   cloud(()=>batchSet(list.map(q=>[qDoc(q.id),q])));
+   toast(`${list.length}문제를 '${to?chText(chs.find(c=>c.id===to)):"미분류"}'(으)로 옮겼어요`);
+   moveSel.clear();refresh();
+  };
+  updMove();
+ };
+ drawChBar();drawMove();
  $("dateSel").onchange=e=>{dflt=e.target.value;fill()};
  $("fltSel").onchange=e=>{flt=e.target.value;fill()};
- $("sortSel").onchange=e=>{qsort=e.target.value;fill()};
+ $("sortSel").onchange=e=>{qsort=e.target.value;qsortSet=true;fill()};
  $("qSearch").oninput=e=>{qsearch=e.target.value;fill()};
  $("allBtn").onclick=()=>qs.length&&startLesson(qs,0);
  $("shufBtn").onclick=()=>qs.length&&startLesson(shuffle(qs),0);
  fill();
 }
+
+// ---- 챕터 관리 창 ----
+function openChMgr(){$("chBack").classList.add("open");drawChMgr()}
+function closeChMgr(){$("chBack").classList.remove("open");refresh()}
+function drawChMgr(focusNew){
+ $("chTitle").textContent=`${sel} · 챕터 관리`;
+ const list=chList(sel),box=$("chRows");box.innerHTML="";
+ $("chSub").textContent=list.length?"번호나 이름을 바꾸면 바로 저장돼요. 챕터를 지워도 문제는 삭제되지 않고 '미분류'로 남아요.":"아직 챕터가 없어요. 번호와 이름을 입력해서 추가해 보세요.";
+ list.forEach(c=>{
+  const n=Q.filter(q=>q.subject===sel&&q.chId===c.id).length,row=document.createElement("div");row.className="chm-row";
+  row.innerHTML=`<input class="chm-no" value="${esc(c.no)}" maxlength="8" aria-label="챕터 번호"><input class="chm-name" value="${esc(c.name)}" maxlength="60" aria-label="챕터 이름"><span class="chm-n">${n}문제</span><button class="smallbtn danger xs">삭제</button>`;
+  const [ni,nm]=row.querySelectorAll("input"),del=row.querySelector("button");
+  const commit=()=>{
+   const no=ni.value.trim(),name=nm.value.trim();
+   if(!no||!name){ni.value=c.no;nm.value=c.name;return toast("번호와 이름은 비울 수 없어요")}
+   if((CHAP[sel]||[]).some(x=>x.id!==c.id&&String(x.no)===no)){ni.value=c.no;return toast("같은 번호의 챕터가 이미 있어요")}
+   if(no===String(c.no)&&name===c.name)return;
+   if(!ready)return cloud(()=>{});
+   c.no=no;c.name=name;saveCH();toast("저장했어요");
+  };
+  ni.onchange=commit;nm.onchange=commit;
+  let armed=false;
+  del.onclick=()=>{
+   if(!armed){armed=true;del.textContent="정말 삭제?";setTimeout(()=>{if(armed&&del.isConnected){armed=false;del.textContent="삭제"}},3500);return}
+   if(!ready)return cloud(()=>{});
+   CHAP[sel]=(CHAP[sel]||[]).filter(x=>x.id!==c.id);
+   const aff=Q.filter(q=>q.subject===sel&&q.chId===c.id);aff.forEach(q=>delete q.chId);
+   saveCH();if(aff.length)cloud(()=>batchSet(aff.map(q=>[qDoc(q.id),q])));
+   drawChMgr();
+  };
+  box.appendChild(row);
+ });
+ const nextNo=list.reduce((m,c)=>{const v=parseFloat(c.no);return isNaN(v)?m:Math.max(m,Math.floor(v))},0)+1;
+ const add=document.createElement("div");add.className="chm-row chm-add";
+ add.innerHTML=`<input class="chm-no" id="chNewNo" value="${nextNo}" maxlength="8" aria-label="새 챕터 번호"><input class="chm-name" id="chNewName" placeholder="챕터 이름 (예: 정규화)" maxlength="60" aria-label="새 챕터 이름"><span class="chm-n"></span><button class="smallbtn primary xs" id="chNewBtn">추가</button>`;
+ box.appendChild(add);
+ const doAdd=()=>{
+  const no=$("chNewNo").value.trim(),name=$("chNewName").value.trim();
+  if(!no||!name)return toast("번호와 이름을 모두 입력해 주세요");
+  if((CHAP[sel]||[]).some(c=>String(c.no)===no))return toast("같은 번호의 챕터가 이미 있어요");
+  if(!ready)return cloud(()=>{});
+  (CHAP[sel]=CHAP[sel]||[]).push({id:newId(),no,name});saveCH();drawChMgr(true);
+ };
+ $("chNewBtn").onclick=doAdd;
+ $("chNewName").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)doAdd()};
+ if(focusNew)$("chNewName").focus();
+}
+$("chClose").onclick=closeChMgr;
+$("chBack").addEventListener("click",e=>{if(e.target===$("chBack"))closeChMgr()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("chBack").classList.contains("open")){e.preventDefault();closeChMgr()}});
 
 // ---- 백지복습 세션 ----
 let rfT=0;
@@ -1272,7 +1397,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")$("sumBack").classList.remove
 const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 function openLesson(q){
  cur=q;locked=false;hintLv=0;confLv=null;clearInterval(tick);
- $("modalmeta").textContent=`${retryRound?"다시 풀기 · ":""}${q.subject} · ${qi+1} / ${queue.length}`;
+ $("modalmeta").textContent=metaText(q);
  render("modalquestion",q.q);
  const im=$("modalimage");if(q.img){im.src=q.img;im.classList.remove("hide")}else{im.classList.add("hide");im.removeAttribute("src")}
  $("myAns").value="";$("writeBox").classList.remove("hide");$("reveal").classList.add("hide");$("kwWrap").classList.add("hide");$("autoBtn").classList.add("hide");
@@ -1434,7 +1559,7 @@ const qeOpen=()=>!$("qeBox").classList.contains("hide");
 function qeShow(on){$("qeBox").classList.toggle("hide",!on);document.querySelector("#modalback .modal").classList.toggle("qe-on",on)}
 $("editQBtn").onclick=()=>{
  if(!cur)return;
- $("qeQ").value=cur.q;$("qeA").value=cur.a;$("qeK").value=kwList(cur.keywords).join(", ");$("qeE").value=cur.explain||"";
+ $("qeC").innerHTML=chOpts(cur.subject,cur.chId||"");$("qeQ").value=cur.q;$("qeA").value=cur.a;$("qeK").value=kwList(cur.keywords).join(", ");$("qeE").value=cur.explain||"";
  qeShow(true);$("qeQ").focus();
 };
 $("qeCancel").onclick=()=>{qeShow(false)};
@@ -1445,7 +1570,7 @@ $("qeSave").onclick=()=>{
  if(Q.some(x=>x.subject===cur.subject&&x.q===q&&x.id!==cur.id))return toast("이 과목에 동일한 문제가 이미 있습니다.");
  if(!ready)return cloud(()=>{});
  const revealed=!$("reveal").classList.contains("hide"),keep=new Set([...document.querySelectorAll("#kwBox input:checked")].map(c=>c.value));
- Object.assign(cur,{q,a,keywords:kw,explain:ex});pruneMiss(cur);
+ Object.assign(cur,{q,a,keywords:kw,explain:ex});{const cv=$("qeC").value;if(cv)cur.chId=cv;else delete cur.chId}pruneMiss(cur);$("modalmeta").textContent=metaText(cur);
  cloud(()=>setDoc(qDoc(cur.id),cur));
  render("modalquestion",cur.q);
  // 키워드가 바뀌었을 수 있으니 힌트를 처음 상태로
@@ -1466,7 +1591,7 @@ function setNav(id,bank){
  $("notesView").style.display=id==="notesNav"?"block":"none";
  $("bankPanel").classList.toggle("active",!!bank);
  $("pageTitle").textContent={homeNav:"오늘",studyNav:"과목 · 문제",notesNav:"정리 노트",bankNav:"문제 관리"}[id]||"백지복습 노트";
- if(bank){$("bankSearch").value="";if(!editId)$("mSubj").value=sel;renderBankList()}
+ if(bank){$("bankSearch").value="";if(!editId){$("mSubj").value=sel;fillCh()}renderBankList()}
 }
 $("rvStart").onclick=()=>$("reviewNav").click();
 $("rvWeak").onclick=()=>$("wrongNav").click();
@@ -1478,6 +1603,7 @@ $("wrongNav").onclick=()=>{const a=weakQs();a.length?startLesson(shuffle(a),0):a
 $("bankNav").onclick=()=>setNav("bankNav",true);
 $("capSel").value=String(cap());$("capSel").onchange=e=>{LS.set("rq_cap",e.target.value);updateTop()};
 $("bSubj").innerHTML=$("mSubj").innerHTML=subjects.map(s=>`<option>${s.name}</option>`).join("");
+$("mSubj").onchange=fillCh;$("bSubj").onchange=fillCh;fillCh();
 
 $("copyPromptBtn").onclick=()=>{
  const p=`너는 정보·컴퓨터 임용고시를 준비하는 초심자를 돕는 튜터야.
@@ -1550,14 +1676,14 @@ function parseBulk(raw,def){
  if(cq&&ca)out.push({subject:def,q:cq.trim(),a:ca.trim(),keywords:[]});
  return out;
 }
-const refresh=()=>{renderBankList($("bankSearch").value);renderSubjects();renderPath();updateTop()};
+const refresh=()=>{fillCh();renderBankList($("bankSearch").value);renderSubjects();renderPath();updateTop()};
 
 $("bulkAddBtn").onclick=async()=>{
  const parsed=parseBulk($("bulkInput").value,$("bSubj").value);
  if(!parsed.length)return alert("인식된 문제가 없습니다. JSON 형식을 확인해 주세요.");
  if(!ready)return cloud(()=>{});
- const seen=new Set(Q.map(x=>x.subject+"\n"+x.q)),add=[];let skip=0;
- parsed.forEach(p=>{const k=p.subject+"\n"+p.q;if(seen.has(k)){skip++;return}seen.add(k);add.push({id:newId(),created:today(),...p})});
+ const seen=new Set(Q.map(x=>x.subject+"\n"+x.q)),add=[],bc=$("bCh").value;let skip=0;
+ parsed.forEach(p=>{const k=p.subject+"\n"+p.q;if(seen.has(k)){skip++;return}seen.add(k);add.push({id:newId(),created:today(),...p,...(bc&&p.subject===$("bSubj").value?{chId:bc}:{})})});
  add.forEach(o=>Q.push(o));$("bulkInput").value="";refresh();
  cloud(()=>batchSet(add.map(o=>[qDoc(o.id),o])));
  alert(`${add.length}개 등록${skip?` (중복 ${skip}개 제외)`:""}`);
@@ -1573,20 +1699,20 @@ function compress(file){
  });
 }
 function resetForm(){
- editId=null;["bQ","bA","bK","bE","bImg"].forEach(i=>$(i).value="");$("delImg").checked=false;$("delImgLbl").style.display="none";
+ editId=null;["bQ","bA","bK","bE","bImg"].forEach(i=>$(i).value="");$("mCh").value="";$("delImg").checked=false;$("delImgLbl").style.display="none";
  $("addQ").textContent="개별 문제 등록";$("addQ").className="smallbtn primary";$("addQ").disabled=false;$("cancelEdit").style.display="none";
 }
 $("cancelEdit").onclick=resetForm;
 $("addQ").onclick=async()=>{
- const s=$("mSubj").value,q=$("bQ").value.trim(),a=$("bA").value.trim(),kw=kwList($("bK").value),ex=$("bE").value.trim(),f=$("bImg").files[0];
+ const s=$("mSubj").value,chv=$("mCh").value,q=$("bQ").value.trim(),a=$("bA").value.trim(),kw=kwList($("bK").value),ex=$("bE").value.trim(),f=$("bImg").files[0];
  if(!q||!a)return alert("문제와 정답을 모두 입력해 주세요.");
  if(Q.some(x=>x.subject===s&&x.q===q&&x.id!==editId))return alert("이 과목에 동일한 문제가 이미 있습니다.");
  if(!ready)return cloud(()=>{});
  $("addQ").disabled=true;$("addQ").textContent="저장 중...";
  let img;try{if(f)img=await compress(f)}catch(e){alert("이미지를 처리하지 못했습니다. 다른 파일을 선택해 주세요.");$("addQ").disabled=false;$("addQ").textContent=editId?"수정 완료":"개별 문제 등록";return}
  let o;
- if(editId){o=Q.find(x=>x.id===editId);Object.assign(o,{subject:s,q,a,keywords:kw,explain:ex});pruneMiss(o);if(img)o.img=img;else if($("delImg").checked)delete o.img}
- else{o={id:newId(),created:today(),subject:s,q,a,keywords:kw,explain:ex};if(img)o.img=img;Q.push(o)}
+ if(editId){o=Q.find(x=>x.id===editId);Object.assign(o,{subject:s,q,a,keywords:kw,explain:ex});if(chv&&(CHAP[s]||[]).some(c=>c.id===chv))o.chId=chv;else delete o.chId;pruneMiss(o);if(img)o.img=img;else if($("delImg").checked)delete o.img}
+ else{o={id:newId(),created:today(),subject:s,q,a,keywords:kw,explain:ex};if(chv)o.chId=chv;if(img)o.img=img;Q.push(o)}
  cloud(()=>setDoc(qDoc(o.id),o));resetForm();refresh();
 };
 
@@ -1611,11 +1737,11 @@ function renderBankList(sq=""){
   qs.forEach(q=>{
    const row=document.createElement("div");row.className="problemrow";
    const a=q.a.length>35?q.a.slice(0,35)+"...":q.a,kn=kwList(q.keywords).length;
-   row.innerHTML=`<div style="flex:1"><strong>${esc(q.q)}${q.img?" 🖼️":""}</strong><small>${esc(dateOf(q))} · 키워드 ${kn}개 · ${esc(a)}</small></div><div style="white-space:nowrap"><button class="smallbtn xs" style="margin-right:6px">수정</button><button class="smallbtn danger xs">삭제</button></div>`;
+   row.innerHTML=`<div style="flex:1"><strong>${esc(q.q)}${q.img?" 🖼️":""}</strong><small>${chOf(q)?esc(chText(chOf(q)))+" · ":""}${esc(dateOf(q))} · 키워드 ${kn}개 · ${esc(a)}</small></div><div style="white-space:nowrap"><button class="smallbtn xs" style="margin-right:6px">수정</button><button class="smallbtn danger xs">삭제</button></div>`;
    const [eb,db]=row.querySelectorAll("button");
    eb.onclick=()=>{
     editId=q.id;$("mSubj").value=q.subject;$("bQ").value=q.q;$("bA").value=q.a;$("bK").value=kwList(q.keywords).join(", ");$("bE").value=q.explain||"";$("bImg").value="";$("delImg").checked=false;
-    $("delImgLbl").style.display=q.img?"block":"none";$("manualAdd").open=true;$("manualAdd").scrollIntoView({behavior:"smooth"});
+    $("delImgLbl").style.display=q.img?"block":"none";fillCh();$("mCh").value=chOf(q)?q.chId:"";$("manualAdd").open=true;$("manualAdd").scrollIntoView({behavior:"smooth"});
     $("addQ").textContent="수정 완료";$("addQ").className="smallbtn blue";$("cancelEdit").style.display="inline-block";
    };
    db.onclick=()=>{if(confirm("정말로 이 문제를 삭제하시겠습니까? 학습 기록도 함께 삭제됩니다."))removeQs([q])};
@@ -1639,7 +1765,7 @@ $("wipeBtn").onclick=()=>{
 
 // ---- 백업 / 복원 ----
 $("exportBtn").onclick=()=>{
- const blob=new Blob([JSON.stringify({version:5,questions:Q,records:R,history:H,study:SH,rest:BH,sessions:SS,dump:D,todos:T,exam:ST.exam||"",notes:N.filter(n=>n.type!=="pdf")},null,1)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({version:5,questions:Q,records:R,history:H,study:SH,rest:BH,sessions:SS,chapters:CHAP,dump:D,todos:T,exam:ST.exam||"",notes:N.filter(n=>n.type!=="pdf")},null,1)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`recall-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href);
  if(N.some(n=>n.type==="pdf"))toast("PDF 노트는 백업 파일에 포함되지 않아요. 원본 PDF는 따로 보관해 두세요.");
 };
@@ -1650,12 +1776,14 @@ $("importFile").onchange=async e=>{
  try{
   const j=JSON.parse(await f.text()),qs=Array.isArray(j)?j:j.questions;
   if(!Array.isArray(qs))throw new Error("형식 오류");
-  const seen=new Set(Q.map(x=>x.subject+"\n"+x.q)),ids=new Set(Q.map(x=>x.id)),items=[];let n=0;
+  const seen=new Set(Q.map(x=>x.subject+"\n"+x.q)),ids=new Set(Q.map(x=>x.id)),items=[];let n=0,chChanged=false;
+   Object.entries(j.chapters||{}).forEach(([sb,arr])=>{if(!subjects.some(x=>x.name===sb)||!Array.isArray(arr))return;const l=CHAP[sb]=CHAP[sb]||[];arr.forEach(c=>{if(c&&c.id&&c.name&&!l.some(y=>y.id===String(c.id))&&!l.some(y=>String(y.no)===String(c.no))){l.push({id:String(c.id),no:String(c.no),name:String(c.name)});chChanged=true}})});
+   if(chChanged)items.push([chDoc(),{list:CHAP}]);
   qs.forEach(x=>{
    const subject=subjects.some(s=>s.name===x.subject)?x.subject:subjects[0].name,q=String(x.q||"").trim(),a=String(x.a||"").trim();
    if(!q||!a||seen.has(subject+"\n"+q))return;
    const oid=x.id,id=oid&&!ids.has(String(oid))?String(oid):newId(),o={id,subject,q,a,keywords:kwList(x.keywords)};
-   if(x.created)o.created=x.created;if(x.explain)o.explain=String(x.explain);if(x.img||x.imgBase64)o.img=x.img||x.imgBase64;
+   if(x.created)o.created=x.created;if(x.chId)o.chId=String(x.chId);if(x.explain)o.explain=String(x.explain);if(x.img||x.imgBase64)o.img=x.img||x.imgBase64;
    seen.add(subject+"\n"+q);ids.add(id);Q.push(o);items.push([qDoc(id),o]);n++;
    const r=j.records&&j.records[oid];if(r){R[id]=r;items.push([rDoc(id),r])}
   });
@@ -2408,9 +2536,9 @@ async function start(code,remember){
  $("loginScreen").classList.add("hide");$("loader").classList.remove("hide");
  uid=code;
  try{
-  const[qs,rs,hs,ts,ss,shs,dms,nts]=await Promise.all([getDocs(qCol()),getDocs(rCol()),getDoc(hDoc()),getDoc(tDoc()),getDoc(sDoc()),getDoc(shDoc()),getDoc(dumpDoc()),getDocs(nCol()).catch(()=>null)]);
+  const[qs,rs,hs,ts,ss,shs,dms,nts,chs0]=await Promise.all([getDocs(qCol()),getDocs(rCol()),getDoc(hDoc()),getDoc(tDoc()),getDoc(sDoc()),getDoc(shDoc()),getDoc(dumpDoc()),getDocs(nCol()).catch(()=>null),getDoc(chDoc()).catch(()=>null)]);
   Q=qs.docs.map(d=>({...d.data(),id:d.id}));R={};rs.docs.forEach(d=>R[d.id]=d.data());H=hs.exists()?hs.data().days||{}:{};
-  T=(ts.exists()?ts.data().items||[]:[]).filter(x=>x.date>=addDays(today(),-60)||!x.done);tdDay=today();ST=ss.exists()?ss.data():{};SH=shs.exists()?shs.data().days||{}:{};BH=shs.exists()?shs.data().brk||{}:{};SS=shs.exists()?shs.data().ses||{}:{};GOAL=shs.exists()&&shs.data().goal||240;D=dms.exists()?dms.data().items||[]:[];notesOk=!!nts;N=nts?nts.docs.map(d=>({...d.data(),id:d.id})):[];
+  CHAP=chs0&&chs0.exists()?chs0.data().list||{}:{};T=(ts.exists()?ts.data().items||[]:[]).filter(x=>x.date>=addDays(today(),-60)||!x.done);tdDay=today();ST=ss.exists()?ss.data():{};SH=shs.exists()?shs.data().days||{}:{};BH=shs.exists()?shs.data().brk||{}:{};SS=shs.exists()?shs.data().ses||{}:{};GOAL=shs.exists()&&shs.data().goal||240;D=dms.exists()?dms.data().items||[]:[];notesOk=!!nts;N=nts?nts.docs.map(d=>({...d.data(),id:d.id})):[];
   ready=true;$("warn").style.display="none";
   if(remember)LS.set("rq_code",code);else LS.del("rq_code");
  }catch(e){
