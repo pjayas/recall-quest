@@ -1013,7 +1013,7 @@ details.box-card summary{cursor:pointer}
 <div class="modalback" id="sumBack"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
 <div class="modalhead"><span id="sumTitle">복습 완료</span></div>
 <div id="sumBody"></div>
-<div class="modalactions"><button class="action primary" id="sumClose">닫기</button><button class="action" id="sumWeak">취약 문제 이어서 풀기</button></div>
+<div class="modalactions"><button class="action primary" id="sumClose">닫기</button><button class="action hide" id="sumRetry"></button><button class="action" id="sumWeak">취약 문제 이어서 풀기</button></div>
 </div></div>
 
 <script>
@@ -1089,7 +1089,7 @@ syncTheme();
 
 let Q=[],R={},H={},uid=null,ready=false;
 let T=[],tdDay=null,ST={},tdType="mit",SH={},BH={},SS={},GOAL=240,D=[],N=[],notesOk=true;
-let sel=subjects[0].name,flt="all",dflt="all",queue=[],qi=0,cur=null,editId=null,locked=false,again=new Set(),t0=0,tick=null;
+let sel=subjects[0].name,flt="all",dflt="all",queue=[],qi=0,cur=null,editId=null,locked=false,again=new Set(),retryList=[],retryRound=false,t0=0,tick=null;
 let hintLv=0,confLv=null;
 
 const qCol=()=>collection(fs,"vaults",uid,"questions"),rCol=()=>collection(fs,"vaults",uid,"records");
@@ -1246,14 +1246,20 @@ let rfT=0;
 function flushRefresh(){clearTimeout(rfT);rfT=0;updateTop();renderSubjects();drawNodes()}
 function lazyRefresh(){clearTimeout(rfT);rfT=setTimeout(flushRefresh,400)}
 let sess={known:0,partial:0,missed:0,n:0,t0:0};
-function startLesson(list,i){queue=list.slice();qi=i;again=new Set();sess={known:0,partial:0,missed:0,n:0,t0:Date.now()};openLesson(queue[qi])}
+function startLesson(list,i){queue=list.slice();qi=i;again=new Set();retryList=[];retryRound=false;sess={known:0,partial:0,missed:0,n:0,t0:Date.now()};openLesson(queue[qi])}
 function showSummary(){
  closeModal();
  const el=Math.max(1,Math.round((Date.now()-sess.t0)/60000)),acc=Math.round(sess.known/sess.n*100);
  $("sumBody").innerHTML=`<div class="sum-grid"><div class="k"><b>${sess.known}</b>잘 기억함</div><div><b>${sess.partial}</b>조금 헷갈림</div><div class="m"><b>${sess.missed}</b>다시 볼 문제</div></div><p class="subtle" style="text-align:center;margin:0">${sess.n}번 답하고 약 ${el}분 걸렸어요 · 잘 기억한 비율 ${acc}%</p>`;
+ const rb=$("sumRetry");rb.classList.toggle("hide",!retryList.length);rb.textContent=`다시 볼 문제 ${retryList.length}개 한 번 더 풀기`;
  const w=weakQs().length;$("sumWeak").classList.toggle("hide",!w);$("sumWeak").textContent=`취약 문제 이어서 풀기 (${w})`;
  $("sumBack").classList.add("open");
 }
+$("sumRetry").onclick=()=>{
+ if(!retryList.length)return;
+ $("sumBack").classList.remove("open");
+ queue=retryList.slice();retryList=[];qi=0;retryRound=true;openLesson(queue[0]);
+};
 $("sumClose").onclick=()=>$("sumBack").classList.remove("open");
 $("sumWeak").onclick=()=>{$("sumBack").classList.remove("open");$("wrongNav").click()};
 $("sumBack").onclick=e=>{if(e.target===$("sumBack"))$("sumBack").classList.remove("open")};
@@ -1261,7 +1267,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")$("sumBack").classList.remove
 const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 function openLesson(q){
  cur=q;locked=false;hintLv=0;confLv=null;clearInterval(tick);
- $("modalmeta").textContent=`${q.subject} · ${qi+1} / ${queue.length}`;
+ $("modalmeta").textContent=`${retryRound?"다시 풀기 · ":""}${q.subject} · ${qi+1} / ${queue.length}`;
  render("modalquestion",q.q);
  const im=$("modalimage");if(q.img){im.src=q.img;im.classList.remove("hide")}else{im.classList.add("hide");im.removeAttribute("src")}
  $("myAns").value="";$("writeBox").classList.remove("hide");$("reveal").classList.add("hide");$("kwWrap").classList.add("hide");$("autoBtn").classList.add("hide");
@@ -1398,7 +1404,7 @@ function rate(k){
  r.last=t;r.status=k;r.count=(r.count||0)+(retry?0:1);
  r.next=addDays(t,Math.max(1,Math.ceil(r.S*K)));if(!retry)H[t]=(H[t]||0)+1;
  cloud(()=>setDoc(rDoc(id),r));if(!retry)cloud(()=>setDoc(hDoc(),{days:{[t]:increment(1)}},{merge:true}));
- if(k==="missed"&&!again.has(id)){again.add(id);queue.push(cur)}
+ if(k==="missed"&&!again.has(id)){again.add(id);retryList.push(cur)}
  lazyRefresh();
  $("feedback").textContent=overconf?`확신했지만 틀린 문제 — 착각 주의로 기록했어요 · 다음 복습 ${r.next}`:`기록 완료 · 다음 복습 ${r.next} (기억 안정도 ${r.S}일)`;
  if(conf)showExplain();else setTimeout(advance,overconf?900:(qi<queue.length-1?350:450));
