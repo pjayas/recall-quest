@@ -1125,6 +1125,11 @@ function todayParts(){
  const nw=Q.filter(q=>!rec(q).last).sort((a,b)=>(b.created||"").localeCompare(a.created||"")).slice(0,left);
  return[dq,nw];
 }
+function pruneMiss(q){
+ const r=R[q.id];if(!r||!Array.isArray(r.miss))return;
+ const ks=new Set(kwList(q.keywords)),nm=r.miss.filter(k=>ks.has(k));
+ if(nm.length!==r.miss.length){r.miss=nm;cloud(()=>setDoc(rDoc(q.id),r))}
+}
 function findRelated(q){
  const base=tokens(q),baseKw=new Set(kwList(q.keywords).map(k=>k.toLowerCase()));
  return Q.filter(x=>x.id!==q.id&&x.subject===q.subject).map(x=>{
@@ -1226,7 +1231,7 @@ function drawNodes(){
   qs.forEach((q,j)=>{
    const dt=dateOf(q);
    if(grouped&&dt!==last){last=dt;const h=document.createElement("div");h.className="date-head";h.textContent=`${dt} · ${qs.filter(x=>dateOf(x)===dt).length}문제`;list.appendChild(h)}
-   const r=rec(q),miss=r.miss||[],flags=(r.overconf?"착각 주의 · ":"")+(r.confused?"이해 필요 · ":"")+(miss.length?"빠뜨린 키워드: "+esc(miss.join(", ")):"");
+   const r=rec(q),kset=new Set(kwList(q.keywords)),miss=(r.miss||[]).filter(k=>kset.has(k)),flags=(r.overconf?"착각 주의 · ":"")+(r.confused?"이해 필요 · ":"")+(miss.length?"빠뜨린 키워드: "+esc(miss.join(", ")):"");
    const c=document.createElement("button");c.className="q-card";
    c.innerHTML=`<span class="q-text">${j+1}. ${esc(q.q)}${flags?`<small>${flags.replace(/ · $/,"")}</small>`:""}</span><span class="badge ${status(q)}">${lbl[status(q)]}${pct(q)}</span>`;
    c.onclick=()=>startLesson(qs,j);list.appendChild(c);
@@ -1440,7 +1445,7 @@ $("qeSave").onclick=()=>{
  if(Q.some(x=>x.subject===cur.subject&&x.q===q&&x.id!==cur.id))return toast("이 과목에 동일한 문제가 이미 있습니다.");
  if(!ready)return cloud(()=>{});
  const revealed=!$("reveal").classList.contains("hide"),keep=new Set([...document.querySelectorAll("#kwBox input:checked")].map(c=>c.value));
- Object.assign(cur,{q,a,keywords:kw,explain:ex});
+ Object.assign(cur,{q,a,keywords:kw,explain:ex});pruneMiss(cur);
  cloud(()=>setDoc(qDoc(cur.id),cur));
  render("modalquestion",cur.q);
  // 키워드가 바뀌었을 수 있으니 힌트를 처음 상태로
@@ -1580,7 +1585,7 @@ $("addQ").onclick=async()=>{
  $("addQ").disabled=true;$("addQ").textContent="저장 중...";
  let img;try{if(f)img=await compress(f)}catch(e){alert("이미지를 처리하지 못했습니다. 다른 파일을 선택해 주세요.");$("addQ").disabled=false;$("addQ").textContent=editId?"수정 완료":"개별 문제 등록";return}
  let o;
- if(editId){o=Q.find(x=>x.id===editId);Object.assign(o,{subject:s,q,a,keywords:kw,explain:ex});if(img)o.img=img;else if($("delImg").checked)delete o.img}
+ if(editId){o=Q.find(x=>x.id===editId);Object.assign(o,{subject:s,q,a,keywords:kw,explain:ex});pruneMiss(o);if(img)o.img=img;else if($("delImg").checked)delete o.img}
  else{o={id:newId(),created:today(),subject:s,q,a,keywords:kw,explain:ex};if(img)o.img=img;Q.push(o)}
  cloud(()=>setDoc(qDoc(o.id),o));resetForm();refresh();
 };
