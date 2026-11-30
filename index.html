@@ -780,36 +780,125 @@ details.box-card summary{cursor:pointer}
  .td-item input[type="checkbox"]{width:22px;height:22px;margin-top:1px}
 }
 
-/* Custom Time Editor & All-Clear Fanfare */
+/* Redesigned Todo Edit Card & Custom Time Picker */
 .pill.done{cursor:pointer}
+.td-item.td-edit{
+ background:var(--paper);
+ border:1px solid var(--line-strong)!important;
+ border-radius:12px;
+ padding:14px 16px;
+ margin:8px 0;
+ box-shadow:0 4px 16px rgba(31,30,27,.07);
+}
+:root[data-theme="dark"] .td-item.td-edit{
+ box-shadow:0 6px 20px rgba(0,0,0,.34);
+}
+.td-item.td-edit .td-body{display:flex;flex-direction:column;gap:10px}
+.td-e-title{
+ width:100%;height:38px;
+ border:1px solid var(--line);border-radius:9px;
+ padding:0 12px;font:inherit;font-size:14.5px;font-weight:500;
+ background:var(--input);color:var(--ink);
+ transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.td-e-title:focus,.td-e-title:focus-visible{
+ outline:none;background:var(--paper);
+ border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft);
+}
+.td-e-sched{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.td-e-date{
+ height:34px;padding:0 10px;
+ border:1px solid var(--line);border-radius:8px;
+ background:var(--input);color:var(--ink);
+ font:inherit;font-size:13px;font-weight:500;
+ font-variant-numeric:tabular-nums;
+ transition:border-color .15s,background .15s;
+}
+.td-e-date:focus,.td-e-date:focus-visible{
+ outline:none;background:var(--paper);border-color:var(--green);
+}
+.td-time-add{
+ height:34px;padding:0 12px;
+ border:1px dashed var(--line-strong);border-radius:8px;
+ background:transparent;color:var(--muted);
+ font-size:12.5px;font-weight:500;
+ display:inline-flex;align-items:center;gap:5px;
+}
+.td-time-add:hover{
+ border-style:solid;border-color:var(--blue);
+ background:var(--blue-soft);color:var(--blue);
+}
 .td-time-ed{
- display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;
- background:var(--input);border:1px solid var(--line-strong);
- border-radius:8px;padding:3px 6px;
+ height:34px;display:inline-flex;align-items:center;gap:2px;
+ background:var(--input);border:1px solid var(--line);
+ border-radius:8px;padding:0 4px 0 3px;
 }
 .td-ampm{
- display:inline-flex;background:var(--soft);border-radius:6px;padding:2px;gap:2px;
+ display:inline-flex;background:var(--soft);
+ border-radius:6px;padding:2px;gap:1px;margin-right:4px;
 }
 .td-ampm button{
- border:0;background:transparent;color:var(--muted);
- font-size:12px;font-weight:600;padding:4px 8px;border-radius:5px;line-height:1.2;
+ height:24px;padding:0 8px;border:0;border-radius:5px;
+ background:transparent;color:var(--muted);
+ font-size:12px;font-weight:600;line-height:1;
 }
+.td-ampm button:hover{color:var(--ink)}
 .td-ampm button.on{
- background:var(--paper);color:var(--blue);box-shadow:var(--shadow);
+ background:var(--paper);color:var(--blue);
+ box-shadow:0 1px 2px rgba(0,0,0,.09);
 }
-.td-time-ed select{
- border:0;background:transparent;color:var(--ink);
- font:inherit;font-size:13px;font-weight:600;padding:3px 2px;cursor:pointer;
+.td-ampm button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.td-sel-w{
+ position:relative;display:inline-flex;align-items:center;
+ border-radius:6px;transition:background .15s;
 }
-.td-time-ed select:disabled{opacity:.4;cursor:default}
-.td-time-ed select:focus{outline:none}
+.td-sel-w:hover{background:var(--soft)}
+.td-sel-w select{
+ -webkit-appearance:none;appearance:none;
+ height:26px;border:0;background:transparent;color:var(--ink);
+ font:inherit;font-size:13px;font-weight:600;
+ font-variant-numeric:tabular-nums;
+ padding:0 17px 0 7px;cursor:pointer;border-radius:6px;
+}
+.td-sel-w select:focus,.td-sel-w select:focus-visible{outline:none}
+.td-sel-w:focus-within{background:var(--soft)}
+.td-sel-w svg{
+ position:absolute;right:4px;width:10px;height:10px;
+ stroke:var(--muted);fill:none;stroke-width:2;
+ stroke-linecap:round;stroke-linejoin:round;pointer-events:none;
+}
+.td-time-sep{
+ width:1px;height:14px;background:var(--line);margin:0 2px 0 4px;
+}
 .td-time-clr{
- border:0;background:none;color:var(--muted);font-size:12px;padding:3px 6px;border-radius:4px;line-height:1;
+ width:24px;height:24px;border:0;border-radius:6px;
+ background:transparent;color:var(--muted);
+ font-size:12px;line-height:1;
+ display:inline-grid;place-items:center;
 }
-.td-time-clr:hover{background:var(--soft);color:var(--red)}
+.td-time-clr:hover{background:var(--red-soft);color:var(--red)}
+.td-e-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.td-e-cue{
+ flex:1 1 180px;min-width:160px;height:30px;
+ border:1px solid var(--line);border-radius:8px;
+ padding:0 10px;font:inherit;font-size:12.5px;
+ background:var(--input);color:var(--ink);
+ transition:border-color .15s,background .15s;
+}
+.td-e-cue:focus,.td-e-cue:focus-visible{
+ outline:none;background:var(--paper);border-color:var(--green);
+}
+.td-e-foot{
+ display:flex;justify-content:flex-end;align-items:center;gap:6px;
+ padding-top:9px;border-top:1px solid var(--line);
+}
+.td-e-foot .smallbtn{padding:6px 14px;font-size:12.5px;border-radius:7px}
 @media(pointer:coarse){
- .td-ampm button{padding:6px 11px;font-size:12.5px}
- .td-time-ed select{padding:5px 3px;font-size:14px}
+ .td-e-date,.td-time-add,.td-time-ed{height:38px}
+ .td-ampm button{height:28px;padding:0 10px;font-size:12.5px}
+ .td-sel-w select{height:30px;font-size:14px;padding:0 19px 0 8px}
+ .td-time-clr{width:28px;height:28px}
+ .td-e-cue{height:34px}
 }
 .todo-fanfare{
  position:fixed;inset:0;z-index:9998;
@@ -2230,62 +2319,93 @@ let editTd=null;
 function makeEditRow(x){
  const r=document.createElement("div");r.className="td-item td-edit";
  const body=document.createElement("div");body.className="td-body";
- const txt=document.createElement("input");txt.className="td-e-in";txt.value=x.text;txt.setAttribute("aria-label","할 일 수정");
- const opts=document.createElement("div");opts.className="td-opts";opts.style.marginTop="8px";
 
- // 안정적인 오전/오후 + 시/분 커스텀 시간 선택기 (네이티브 input[type=time] 버그 해결)
+ // 1) 제목 입력
+ const txt=document.createElement("input");
+ txt.className="td-e-title";txt.value=x.text;txt.placeholder="할 일 내용";txt.setAttribute("aria-label","할 일 수정");
+
+ // 2) 날짜 + 커스텀 시간 선택기 (동일 높이 34px)
+ const sched=document.createElement("div");sched.className="td-e-sched";
+ const dt=document.createElement("input");dt.type="date";dt.value=x.date;dt.className="td-e-date";dt.setAttribute("aria-label","날짜");
+
  const initT=splitTime12(x.time);
- let ap=initT.ap;
+ let hasTime=!!initT.h,ap=initT.ap;
+ const addTmBtn=document.createElement("button");
+ addTmBtn.type="button";addTmBtn.className="td-time-add";addTmBtn.textContent="+ 시간 추가";
+
  const tmBox=document.createElement("div");tmBox.className="td-time-ed";
  const apWrap=document.createElement("div");apWrap.className="td-ampm";apWrap.setAttribute("role","group");apWrap.setAttribute("aria-label","오전 오후 선택");
  const amBtn=document.createElement("button");amBtn.type="button";amBtn.textContent="오전";
  const pmBtn=document.createElement("button");pmBtn.type="button";pmBtn.textContent="오후";
- const hSel=document.createElement("select");hSel.setAttribute("aria-label","시");
- const hNone=document.createElement("option");hNone.value="";hNone.textContent="시간 없음";hSel.appendChild(hNone);
- for(let i=1;i<=12;i++){const o=document.createElement("option");o.value=String(i);o.textContent=`${i}시`;hSel.appendChild(o)}
- hSel.value=initT.h;
- const mSel=document.createElement("select");mSel.setAttribute("aria-label","분");
- for(let i=0;i<60;i++){const v=String(i).padStart(2,"0"),o=document.createElement("option");o.value=v;o.textContent=`${v}분`;mSel.appendChild(o)}
- mSel.value=initT.m;
+
+ const mkSel=(label,opts,val)=>{
+  const w=document.createElement("span");w.className="td-sel-w";
+  const s=document.createElement("select");s.setAttribute("aria-label",label);
+  opts.forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;s.appendChild(o)});
+  s.value=val;
+  w.appendChild(s);
+  w.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>');
+  return[w,s];
+ };
+ const hOpts=Array.from({length:12},(_,i)=>[String(i+1),`${i+1}시`]);
+ const mOpts=Array.from({length:60},(_,i)=>{const v=String(i).padStart(2,"0");return[v,`${v}분`]});
+ const[hWrap,hSel]=mkSel("시",hOpts,initT.h||"9");
+ const[mWrap,mSel]=mkSel("분",mOpts,initT.m||"00");
+ const sep=document.createElement("span");sep.className="td-time-sep";sep.setAttribute("aria-hidden","true");
  const clrBtn=document.createElement("button");clrBtn.type="button";clrBtn.className="td-time-clr";clrBtn.textContent="✕";clrBtn.title="시간 지우기";clrBtn.setAttribute("aria-label","시간 지우기");
+
  const syncTm=()=>{
-  const hasH=!!hSel.value;
+  addTmBtn.classList.toggle("hide",hasTime);
+  tmBox.classList.toggle("hide",!hasTime);
   amBtn.classList.toggle("on",ap==="am");amBtn.setAttribute("aria-pressed",String(ap==="am"));
   pmBtn.classList.toggle("on",ap==="pm");pmBtn.setAttribute("aria-pressed",String(ap==="pm"));
-  mSel.disabled=!hasH;
-  clrBtn.classList.toggle("hide",!hasH);
+ };
+ addTmBtn.onclick=()=>{
+  const now=new Date(),nh=now.getHours();
+  ap=nh<12?"am":"pm";hSel.value=String(nh%12||12);mSel.value="00";
+  hasTime=true;syncTm();hSel.focus();
  };
  amBtn.onclick=()=>{ap="am";syncTm()};
  pmBtn.onclick=()=>{ap="pm";syncTm()};
- hSel.onchange=()=>{if(!hSel.value)mSel.value="00";syncTm()};
- clrBtn.onclick=()=>{hSel.value="";mSel.value="00";syncTm()};
+ clrBtn.onclick=()=>{hasTime=false;syncTm()};
  syncTm();
  apWrap.append(amBtn,pmBtn);
- tmBox.append(apWrap,hSel,mSel,clrBtn);
+ tmBox.append(apWrap,hWrap,mWrap,sep,clrBtn);
+ sched.append(dt,addTmBtn,tmBox);
 
- const dt=document.createElement("input");dt.type="date";dt.value=x.date;dt.className="td-e-sm";dt.setAttribute("aria-label","날짜");
- const sel=document.createElement("select");sel.className="td-e-sm";sel.setAttribute("aria-label","유형");
- [["mit","🔥 핵심(MIT)"],["review","📖 공부"],["normal","🌱 가벼운 일"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;sel.appendChild(o)});
- sel.value=x.type||"normal";
- const cue=document.createElement("input");cue.className="td-e-in";cue.style.marginTop="8px";cue.placeholder="시작 단서 (선택)";cue.value=x.cue||"";cue.setAttribute("aria-label","시작 단서");
- opts.append(tmBox,dt,sel);
- const btns=document.createElement("div");btns.className="actionrow";btns.style.marginTop="10px";
- const ok=document.createElement("button");ok.type="button";ok.className="smallbtn primary xs";ok.textContent="저장";
- const no=document.createElement("button");no.type="button";no.className="smallbtn xs";no.textContent="취소";
- btns.append(ok,no);
+ // 3) 유형(기존 컴포저와 동일한 칩) + 시작 단서
+ const meta=document.createElement("div");meta.className="td-e-meta";
+ let curType=x.type||"normal";
+ const typeBtns=[["mit","🔥 핵심(MIT)"],["review","📖 공부"],["normal","🌱 가벼운 일"]].map(([v,l])=>{
+  const b=document.createElement("button");b.type="button";b.className="td-type-btn";b.dataset.type=v;b.textContent=l;
+  b.onclick=()=>{curType=v;syncType()};
+  meta.appendChild(b);return b;
+ });
+ const syncType=()=>typeBtns.forEach(b=>b.classList.toggle("on",b.dataset.type===curType));
+ syncType();
+ const cue=document.createElement("input");
+ cue.className="td-e-cue";cue.placeholder="시작 단서 (선택)";cue.value=x.cue||"";cue.setAttribute("aria-label","시작 단서");
+ meta.appendChild(cue);
+
+ // 4) 하단 저장/취소 바
+ const foot=document.createElement("div");foot.className="td-e-foot";
+ const no=document.createElement("button");no.type="button";no.className="smallbtn";no.textContent="취소";
+ const ok=document.createElement("button");ok.type="button";ok.className="smallbtn primary";ok.textContent="저장";
+ foot.append(no,ok);
+
  const save=()=>{
   const raw=txt.value.trim();if(!raw)return txt.focus();
-  let time=joinTime24(ap,hSel.value,mSel.value),text=raw;
+  let time=hasTime?joinTime24(ap,hSel.value,mSel.value):"",text=raw;
   if(!time){const p=parseTime(raw);time=p.time;text=p.text}
   const nd=dt.value||x.date;
-  if(sel.value==="mit"&&mitCount(nd,x.id)>=MIT_MAX)return mitFull();
-  Object.assign(x,{text,time,type:sel.value,cue:cue.value.trim()});moveTodo(x,nd);
+  if(curType==="mit"&&mitCount(nd,x.id)>=MIT_MAX)return mitFull();
+  Object.assign(x,{text,time,type:curType,cue:cue.value.trim()});moveTodo(x,nd);
   editTd=null;saveT();renderTodo();
  };
  const cancel=()=>{editTd=null;renderTodo()};
  ok.onclick=save;no.onclick=cancel;
  r.onkeydown=e=>{if(e.isComposing)return;if(e.key==="Enter"&&e.target.tagName!=="BUTTON"&&e.target.tagName!=="SELECT"){e.preventDefault();save()}else if(e.key==="Escape")cancel()};
- body.append(txt,opts,cue,btns);
+ body.append(txt,sched,meta,foot);
  r.appendChild(body);
  setTimeout(()=>txt.focus(),0);
  return r;
@@ -2860,3 +2980,4 @@ const saved=LS.get("rq_code");if(saved)start(saved,true);
 </script>
 </body>
 </html>
+
