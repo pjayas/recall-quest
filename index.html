@@ -1054,6 +1054,8 @@ window.alert=m=>toast(String(m));
 const cap=()=>+(LS.get("rq_cap")||20);
 const dateOf=q=>q.created||"날짜 없음";
 const kwList=v=>Array.isArray(v)?v.map(x=>String(x).trim()).filter(Boolean):String(v||"").split(/[,，、]/).map(x=>x.trim()).filter(Boolean);
+// 힌트용: 한글은 초성으로, 영문은 단어 첫 글자만 남기고 _ 로 가린다 (숫자·기호는 그대로)
+const hintMask=s=>chosung(s).replace(/[A-Za-z]+/g,w=>w[0]+"_".repeat(w.length-1));
 const chosung=s=>[...String(s)].map(ch=>{const c=ch.charCodeAt(0);return c>=0xAC00&&c<=0xD7A3?CHO[Math.floor((c-0xAC00)/588)]:ch}).join("");
 const tokens=q=>new Set((q.q+" "+kwList(q.keywords).join(" ")).toLowerCase().replace(/[^a-z0-9가-힣\s]/g," ").split(/\s+/).filter(w=>w.length>=2));
 
@@ -1271,11 +1273,11 @@ $("hintBtn").onclick=()=>{
   hb.textContent=`핵심 키워드는 총 ${kws.length}개입니다.`;
   $("hintBtn").textContent="초성 힌트 보기";
  }else if(hintLv===2){
-  hb.textContent=`초성 힌트: ${kws.map(chosung).join(" · ")}`;
+  hb.textContent=`초성 힌트: ${kws.map(hintMask).join(" · ")}`;
   $("hintBtn").textContent="키워드 1개 열기";
  }else{
   const open=Math.min(hintLv-2,kws.length);
-  const shown=kws.map((k,i)=>i<open?k:chosung(k));
+  const shown=kws.map((k,i)=>i<open?k:hintMask(k));
   hb.textContent=`키워드 공개 (${open}/${kws.length}): ${shown.join(" · ")}`;
   if(open>=kws.length){$("hintBtn").textContent="모든 힌트 공개됨";$("hintBtn").disabled=true}
   else $("hintBtn").textContent=`다음 키워드 열기 (${open}/${kws.length})`;
