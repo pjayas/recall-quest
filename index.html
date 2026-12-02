@@ -737,7 +737,9 @@ details.box-card summary{cursor:pointer}
 /* Modal Actions Hierarchy */
 .mh-r{display:flex;gap:6px}
 .modal.qe-on>*:not(.modalhead):not(.qe){display:none}
-.modal.qe-on #editQBtn{display:none}
+.modal.qe-on #editQBtn,.modal.qe-on #delQBtn{display:none}
+.close-del{color:var(--red);border-color:var(--red-line)}
+.close-del:hover{background:var(--red-soft)}
 .qe{margin-top:14px}
 .qe-title{font-size:13px;font-weight:650;color:var(--ink);margin-bottom:12px}
 .qe .field textarea{min-height:70px}
@@ -1243,7 +1245,7 @@ details.box-card summary{cursor:pointer}
 </div>
 
 <div class="modalback" id="modalback"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalquestion">
-<div class="modalhead"><span id="modalmeta">복습</span><span class="mh-r"><button class="close" id="editQBtn" title="이 문제 수정">✎ 수정</button><button class="close" id="closeModal">닫기</button></span></div>
+<div class="modalhead"><span id="modalmeta">복습</span><span class="mh-r"><button class="close" id="editQBtn" title="이 문제 수정">✎ 수정</button><button class="close close-del" id="delQBtn" title="이 문제 삭제">🗑 삭제</button><button class="close" id="closeModal">닫기</button></span></div>
 <div class="bar"><i id="lessonbar"></i></div>
 <div class="question" id="modalquestion"></div>
 <img id="modalimage" class="q-image hide" src="" alt="첨부 이미지">
@@ -1808,6 +1810,17 @@ addEventListener("keydown",e=>{
 // ---- 복습 중 바로 문제 수정 ----
 const qeOpen=()=>!$("qeBox").classList.contains("hide");
 function qeShow(on){$("qeBox").classList.toggle("hide",!on);document.querySelector("#modalback .modal").classList.toggle("qe-on",on)}
+$("delQBtn").onclick=()=>{
+ if(!cur||!ready)return;
+ if(!confirm("이 문제를 삭제할까요?\n학습 기록도 함께 삭제되고, 되돌릴 수 없어요."))return;
+ const q=cur,refs=[qDoc(q.id)];if(R[q.id])refs.push(rDoc(q.id));
+ Q=Q.filter(x=>x.id!==q.id);delete R[q.id];
+ queue=queue.filter(x=>x.id!==q.id);retryList=retryList.filter(x=>x.id!==q.id);again.delete(q.id);
+ cloud(()=>batchDelete(refs));lazyRefresh();toast("문제를 삭제했어요");
+ if(!queue.length)return closeModal();
+ if(qi>=queue.length){qi=queue.length-1;return sess.n?showSummary():closeModal()}
+ openLesson(queue[qi]);
+};
 $("editQBtn").onclick=()=>{
  if(!cur)return;
  $("qeC").innerHTML=chOpts(cur.subject,cur.chId||"");$("qeQ").value=cur.q;$("qeA").value=cur.a;$("qeK").value=kwList(cur.keywords).join(", ");$("qeE").value=cur.explain||"";
