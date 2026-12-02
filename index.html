@@ -441,7 +441,7 @@ a.smallbtn{text-decoration:none;display:inline-block}
 .td-late .late-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .td-late .late-hint{font-size:11.5px;font-weight:400;opacity:.8}
 .late-list{display:flex;flex-direction:column;gap:6px}
-.late-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card,#fff);border:1px solid var(--ochre-line);border-radius:7px;padding:6px 8px}
+.late-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--ochre-line);border-radius:7px;padding:6px 8px}
 .late-t{min-width:0;flex:1;color:var(--ink);font-weight:500;word-break:break-word}
 .late-sub{font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
 .late-acts{display:flex;gap:4px;flex-shrink:0}
@@ -456,6 +456,36 @@ a.smallbtn{text-decoration:none;display:inline-block}
 .drop-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
 .drop-d{font-size:11.5px;flex-shrink:0}
 .drop-t{flex:1;min-width:0;color:var(--ink);word-break:break-word;text-decoration:line-through;opacity:.75}
+
+.rm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.rm-dday{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-top:2px}
+.rm-btns{display:flex;gap:6px;flex-wrap:wrap}
+.rm-tl{margin-top:4px}
+.rm-tl-bar{position:relative;display:flex;gap:3px;height:40px}
+.rm-seg{border:1px solid;border-radius:6px;display:flex;align-items:center;justify-content:center;min-width:0;padding:0 4px;font-size:11px;font-weight:500;overflow:hidden;opacity:.7}
+.rm-seg.cur{opacity:1;font-weight:700}
+.rm-seg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:2px}
+.rm-tl-lab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px}
+.rm-empty{padding:6px 0}
+.rm-chip{font-size:12px;font-weight:600;border-radius:99px;padding:4px 12px;background:var(--soft);color:var(--ink-2)}
+.rm-chip.good{background:var(--green-soft);color:var(--green)}
+.rm-chip.late{background:var(--ochre-soft);color:var(--ochre)}
+.rm-pace{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:10px}
+.rm-pace b{color:var(--ink-2)}
+.rm-ph{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
+.rm-ph input,.rm-ph select{border:1px solid var(--line);border-radius:7px;padding:5px 8px;font:inherit;font-size:12.5px;background:var(--input);color:var(--ink)}
+.rm-ph input[data-ph="name"]{flex:1;min-width:130px}
+.rm-sb{border-top:1px solid var(--line)}
+.rm-sb summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ink)}
+.rm-sbp{display:flex;align-items:center;gap:8px;font-weight:400}
+.rm-sbp em{font-style:normal;font-size:12px;color:var(--muted);min-width:52px;text-align:right}
+.rm-mini{width:90px;height:6px;border-radius:99px;background:var(--soft);overflow:hidden;display:inline-block}
+.rm-mini i{display:block;height:100%}
+.rm-ch{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0 6px 14px;font-size:13px}
+.rm-chn{flex:1;min-width:120px;color:var(--ink)}
+.rm-ck{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rm-ck label{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--ink-2);cursor:pointer}
 
 /* Editorial Callout */
 .guide{
@@ -1008,6 +1038,7 @@ details.box-card summary{cursor:pointer}
 <div class="nav-group">
 <button class="nav active" id="homeNav">오늘 · 할 일</button>
 <button class="nav" id="studyNav">과목 · 문제</button>
+<button class="nav" id="roadNav">장기 로드맵</button>
 <button class="nav" id="notesNav"><span>정리 노트</span><b id="noteCount">0</b></button>
 <button class="nav" id="reviewNav"><span>오늘의 백지복습</span><b id="reviewCount">0</b></button>
 <button class="nav" id="wrongNav"><span>취약 문제</span><b id="weakCount">0</b></button>
@@ -1163,6 +1194,7 @@ details.box-card summary{cursor:pointer}
 <div class="actionrow"><button class="smallbtn primary" id="ntSave">저장</button><button class="smallbtn" id="ntCancel">취소</button></div>
 </div>
 </div>
+<div id="roadView" style="display:none"></div>
 <div id="studyView" style="display:none">
 <div class="sectionhead desktop-hide"><h2>과목 선택</h2></div>
 <section class="subjects desktop-hide" id="subjects"></section>
@@ -1802,20 +1834,114 @@ $("qeSave").onclick=()=>{
 $("closeModal").onclick=closeModal;
 $("modalback").onclick=e=>{if(e.target===$("modalback"))closeModal()};
 
+// ---- 장기 로드맵 ----
+const RM_PASSES=2,RM_COL=["green","blue","ochre","red"],rmOpen=new Set();
+const rmGet=()=>{const r=ST.road=ST.road||{};if(!Array.isArray(r.phases))r.phases=[];if(!r.done||typeof r.done!=="object")r.done={};return r};
+const saveRoad=()=>cloud(()=>setDoc(sDoc(),{road:ST.road},{merge:true}));
+function rmDefault(){
+ const ex=ST.exam,s0=today();if(!ex)return[];
+ const span=dayDiff(s0,ex);if(span<28)return[];
+ const cut=[0,.45,.65,.87,1].map(f=>addDays(s0,Math.round(span*f)));
+ return[["개념 정리 1회독",1],["개념 정리 2회독",2],["기출 · 서술형 연습",0],["모의고사 · 마무리",0]].map(([name,pass],i)=>({id:newId(),name,pass,start:i?addDays(cut[i],1):cut[i],end:cut[i+1]}));
+}
+function rmStats(){
+ const rd=rmGet(),t=today();
+ const subs=subjects.map(sb=>{const chs=chList(sb.name);let n=0;chs.forEach(c=>{const d=rd.done[c.id]||{};for(let k=1;k<=RM_PASSES;k++)if(d[k])n++});return{sb,chs,n,max:chs.length*RM_PASSES}});
+ const totalCh=subs.reduce((a,x)=>a+x.chs.length,0);
+ const ph={};rd.phases.forEach(p=>{if(p.pass>0&&!ph[p.pass])ph[p.pass]=p});
+ let exp=0,act=0,tgt=0,lastEnd=null;
+ Object.entries(ph).forEach(([k,p])=>{
+  const span=Math.max(1,dayDiff(p.start,p.end)+1),el=dayDiff(p.start,t)+1;
+  exp+=totalCh*Math.min(1,Math.max(0,el/span));tgt+=totalCh;
+  subs.forEach(x=>x.chs.forEach(c=>{if((rd.done[c.id]||{})[k])act++}));
+  if(!lastEnd||p.end>lastEnd)lastEnd=p.end;
+ });
+ const from=addDays(t,-6);let week=0;
+ Object.values(rd.done).forEach(d=>{for(let k=1;k<=RM_PASSES;k++)if(d&&d[k]&&d[k]>=from)week++});
+ const left=Math.max(0,tgt-act),weeks=lastEnd&&lastEnd>t?Math.max(1,Math.ceil(dayDiff(t,lastEnd)/7)):1;
+ return{subs,totalCh,exp,act,tgt,left,week,weekly:Math.ceil(left/weeks),lastEnd,weeks};
+}
+function renderRoad(){
+ const v=$("roadView"),rd=rmGet(),t=today(),ex=ST.exam,S=rmStats();
+ const ph=rd.phases.slice().sort((a,b)=>a.start.localeCompare(b.start));
+ let h="";
+ // 1. 시험일 · 타임라인
+ const n=ex?dayDiff(t,ex):null;
+ h+=`<div class="todo"><div class="rm-head"><div><span class="st-label">시험까지</span><div class="rm-dday">${ex?(n>0?`D-${n}`:n===0?"D-DAY":`D+${-n}`):"시험일 미설정"}</div><div class="st-sub">${ex?`${ex} · 약 ${Math.max(0,Math.round(n/30))}개월 남음`:"시험일을 정하면 단계가 자동으로 나뉘어요"}</div></div><button class="smallbtn xs" data-act="exam">${ex?"시험일 변경":"시험일 설정"}</button></div>`;
+ if(ph.length){
+  const a=ph[0].start,b=ph.reduce((m,p)=>p.end>m?p.end:m,ph[0].end),tot=Math.max(1,dayDiff(a,b)+1),pos=Math.min(100,Math.max(0,dayDiff(a,t)/tot*100));
+  h+=`<div class="rm-tl"><div class="rm-tl-bar">${ph.map((p,i)=>{const c=RM_COL[rd.phases.indexOf(p)%4],cur=p.start<=t&&t<=p.end;return`<div class="rm-seg${cur?" cur":""}" style="flex:${Math.max(1,dayDiff(p.start,p.end)+1)};background:var(--${c}-soft);border-color:var(--${c});color:var(--${c})" title="${esc(p.name)} ${p.start} ~ ${p.end}"><span>${esc(p.name)}</span></div>`}).join("")}${t>=a&&t<=b?`<i class="rm-now" style="left:${pos}%"></i>`:""}</div><div class="rm-tl-lab"><span>${shortD(a)}</span><span>${t<a?"시작 전":t>b?"기간 종료":"오늘 ▲"}</span><span>${shortD(b)}</span></div></div>`;
+ }else{
+  h+=`<div class="rm-empty">${ex&&dayDiff(t,ex)>=28?`<button class="smallbtn primary" data-act="mkdef">기본 로드맵 만들기</button><div class="st-sub" style="margin-top:6px">1회독 → 2회독 → 기출·서술형 → 모의·마무리 순으로 오늘부터 시험일까지 나눠요. 날짜는 나중에 고칠 수 있어요.</div>`:`<div class="st-sub">${ex?"시험일까지 4주 미만이라 자동 단계를 만들지 않았어요. 단계를 직접 추가해 주세요.":"먼저 시험일을 설정해 주세요."}</div>`}</div>`;
+ }
+ h+=`</div>`;
+ // 2. 진도 · 페이스
+ if(S.totalCh){
+  const pct=S.tgt?Math.round(S.act/S.tgt*100):0,gap=S.act-S.exp;
+  let st="",cls="";
+  if(!S.tgt){st="1·2회독 단계를 설정하면 계획 대비 진도를 알려드려요"}
+  else if(gap>=1){st=`계획보다 약 ${Math.round(gap)}단원 앞서가는 중`;cls="good"}
+  else if(gap>-1){st="계획대로 가는 중";cls="good"}
+  else{st=`계획보다 약 ${Math.round(-gap)}단원 늦어요`;cls="late"}
+  h+=`<div class="todo"><div class="rm-head"><div><span class="st-label">개념 정리 진도</span><div class="rm-dday">${S.tgt?pct+"%":"–"}</div><div class="st-sub">${S.tgt?`${S.act} / ${S.tgt} 단원·회독 완료`:"단계 설정 필요"}</div></div><span class="rm-chip ${cls}">${st}</span></div>`;
+  if(S.tgt){h+=`<div class="td-prog-bar" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="rm-pace"><span>최근 7일 <b>${S.week}</b>단원·회독 완료</span><span>${S.left?`1·2회독 마감(${shortD(S.lastEnd)})까지 주당 <b>${S.weekly}</b>단원·회독 권장`:"1·2회독 목표 달성 🎉"}</span></div>`}
+  h+=`</div>`;
+ }
+ // 3. 단계 편집
+ h+=`<div class="todo"><div class="rm-head"><span class="st-label">단계</span><span class="rm-btns"><button class="smallbtn xs" data-act="addph">+ 단계 추가</button>${ex?`<button class="smallbtn xs" data-act="mkdef">기본값으로 다시</button>`:""}</span></div>`;
+ h+=rd.phases.length?rd.phases.map(p=>`<div class="rm-ph" data-id="${esc(p.id)}"><input data-ph="name" value="${esc(p.name)}" aria-label="단계 이름"><select data-ph="pass" aria-label="연결 회독"><option value="0"${!p.pass?" selected":""}>진도 연결 없음</option><option value="1"${p.pass===1?" selected":""}>1회독 기간</option><option value="2"${p.pass===2?" selected":""}>2회독 기간</option></select><input type="date" data-ph="start" value="${esc(p.start)}" aria-label="시작일"><span>~</span><input type="date" data-ph="end" value="${esc(p.end)}" aria-label="종료일"><button class="td-x" data-act="delph" aria-label="단계 삭제">✕</button></div>`).join(""):`<div class="st-sub">아직 단계가 없어요.</div>`;
+ h+=`</div>`;
+ // 4. 과목별
+ h+=`<div class="todo"><span class="st-label">과목별 개념 정리</span><div class="st-sub" style="margin:4px 0 10px">챕터마다 1회독·2회독을 끝낼 때 체크하세요. 챕터는 '과목 · 문제'에서 추가해요.</div>`;
+ S.subs.forEach(({sb,chs,n:dn,max})=>{
+  const pc=max?Math.round(dn/max*100):0;
+  h+=`<details class="rm-sb" data-sb="${esc(sb.name)}"${rmOpen.has(sb.name)?" open":""}><summary><span>${sb.icon} ${esc(sb.name)}</span><span class="rm-sbp"><span class="rm-mini"><i style="width:${pc}%;background:${sb.color}"></i></span><em>${max?`${dn}/${max}`:"챕터 없음"}</em></span></summary>`;
+  if(!chs.length)h+=`<div class="rm-ch"><span class="st-sub">챕터가 아직 없어요.</span><button class="smallbtn xs" data-act="goto" data-sb="${esc(sb.name)}">챕터 추가하러 가기</button></div>`;
+  chs.forEach(c=>{const d=rd.done[c.id]||{};
+   h+=`<div class="rm-ch"><span class="rm-chn">${esc(chText(c))}</span><span class="rm-ck">${[1,2].map(k=>`<label title="${d[k]?d[k]+" 완료":""}"><input type="checkbox" data-ck="${esc(c.id)}" data-k="${k}"${d[k]?" checked":""}> ${k}회독</label>`).join("")}<button class="smallbtn xs" data-act="todo" data-sb="${esc(sb.name)}" data-ch="${esc(c.id)}" title="오늘 할 일에 추가">오늘 할 일로</button></span></div>`});
+  h+=`</details>`;
+ });
+ h+=`</div>`;
+ v.innerHTML=h;
+}
+{const rv=$("roadView");
+ rv.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.sb){d.open?rmOpen.add(d.dataset.sb):rmOpen.delete(d.dataset.sb)}},true);
+ rv.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;const rd=rmGet(),a=b.dataset.act;
+  if(a==="exam")$("examBtn").click();
+  else if(a==="mkdef"){if(rd.phases.length&&!confirm("지금 단계를 지우고 기본 단계로 다시 만들까요?"))return;const d=rmDefault();if(!d.length)return alert("시험일까지 4주 이상 남아 있어야 기본 단계를 만들 수 있어요.");rd.phases=d;saveRoad();renderRoad()}
+  else if(a==="addph"){const last=rd.phases.slice().sort((x,y)=>x.end.localeCompare(y.end)).pop(),st=last?addDays(last.end,1):today();rd.phases.push({id:newId(),name:"새 단계",pass:0,start:st,end:addDays(st,29)});saveRoad();renderRoad()}
+  else if(a==="delph"){const id=b.closest("[data-id]").dataset.id;rd.phases=rd.phases.filter(p=>p.id!==id);saveRoad();renderRoad()}
+  else if(a==="goto")selectSubject(b.dataset.sb);
+  else if(a==="todo"){const c=chList(b.dataset.sb).find(x=>x.id===b.dataset.ch);if(!c)return;const d=rd.done[c.id]||{},k=d[1]?2:1;
+   T.push({id:newId(),date:today(),time:"",text:`${b.dataset.sb} ${chText(c)} ${k}회독`,type:"review",cue:"",done:false});saveT();toast(`오늘 할 일에 "${chText(c)} ${k}회독"을 추가했어요`)}
+ });
+ rv.addEventListener("change",e=>{
+  const el=e.target,rd=rmGet();
+  if(el.dataset.ph){const row=el.closest("[data-id]"),p=rd.phases.find(x=>x.id===row.dataset.id);if(!p)return;const f=el.dataset.ph;
+   if(f==="name")p.name=el.value.trim()||"단계";
+   else if(f==="pass")p.pass=+el.value;
+   else{if(!el.value)return renderRoad();const old=p[f];p[f]=el.value;if(p.start>p.end){p[f]=old;toast("시작일이 종료일보다 늦을 수 없어요")}}
+   saveRoad();renderRoad();
+  }else if(el.dataset.ck){const id=el.dataset.ck,k=el.dataset.k,d=rd.done[id]=rd.done[id]||{};if(el.checked)d[k]=today();else delete d[k];if(!d[1]&&!d[2])delete rd.done[id];saveRoad();renderRoad()}
+ });
+}
 // ---- 내비 / 설정 ----
 function setNav(id,bank){
  document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));$(id).classList.add("active");
  $("homeView").style.display=id==="homeNav"?"block":"none";
  $("studyView").style.display=id==="studyNav"?"block":"none";
  $("notesView").style.display=id==="notesNav"?"block":"none";
+ $("roadView").style.display=id==="roadNav"?"block":"none";
  $("bankPanel").classList.toggle("active",!!bank);
- $("pageTitle").textContent={homeNav:"오늘",studyNav:"과목 · 문제",notesNav:"정리 노트",bankNav:"문제 관리"}[id]||"백지복습 노트";
+ $("pageTitle").textContent={homeNav:"오늘",studyNav:"과목 · 문제",roadNav:"장기 로드맵",notesNav:"정리 노트",bankNav:"문제 관리"}[id]||"백지복습 노트";
  if(bank){$("bankSearch").value="";if(!editId){$("mSubj").value=sel;fillCh()}renderBankList()}
 }
 $("rvStart").onclick=()=>$("reviewNav").click();
 $("rvWeak").onclick=()=>$("wrongNav").click();
 $("homeNav").onclick=()=>setNav("homeNav",false);
 $("studyNav").onclick=()=>setNav("studyNav",false);
+$("roadNav").onclick=()=>{setNav("roadNav",false);renderRoad()};
 $("notesNav").onclick=()=>{setNav("notesNav",false);ntView("ntList");renderNotes()};
 $("reviewNav").onclick=()=>{const[a,b]=todayParts(),l=shuffle([...a,...b]);l.length?startLesson(l,0):alert("오늘 예정된 복습 문제가 없습니다.")};
 $("wrongNav").onclick=()=>{const a=weakQs();a.length?startLesson(shuffle(a),0):alert("취약 문제가 없습니다.")};
@@ -3014,7 +3140,7 @@ $("examBtn").onclick=()=>{
  const v=prompt("시험 날짜를 입력하세요 (예: 2027-01-10)\n비우면 삭제됩니다.",ST.exam||"");
  if(v===null)return;const t=v.trim();
  if(t&&(!/^\d{4}-\d{2}-\d{2}$/.test(t)||isNaN(new Date(t+"T00:00:00"))))return alert("YYYY-MM-DD 형식으로 입력해 주세요.");
- ST.exam=t;cloud(()=>setDoc(sDoc(),{exam:t},{merge:true}));updateTop();
+ ST.exam=t;cloud(()=>setDoc(sDoc(),{exam:t},{merge:true}));updateTop();if($("roadNav").classList.contains("active"))renderRoad();
 };
 
 // ---- 로그인 (접근 번호 = Firestore 경로 vaults/{번호}) ----
