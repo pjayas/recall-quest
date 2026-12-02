@@ -1498,7 +1498,6 @@ function drawNodes(){
 <button class="smallbtn xs" id="allBtn">전체 풀기</button></div></div><div class="ch-bar" id="chBar"></div><div id="moveBar"></div><input class="nt-search" id="qSearch" placeholder="이 과목의 문제·정답·키워드 검색" aria-label="문제 검색"><div class="subtle">뱃지의 %는 추정 기억 유지율입니다. 85% 아래로 내려가면 오늘의 백지복습에 올라옵니다.</div><div class="q-list"></div>`;
  const chs=chList(sel),order=chs.map(c=>c.id);
  if(chflt!=="all"&&chflt!=="none"&&!order.includes(chflt))chflt="all";
- if(!chs.length){moveMode=false;moveSel.clear()}
  const effSort=qsort==="ch"&&!chs.length?"new":(!qsortSet&&chs.length&&qsort==="new"?"ch":qsort);
  $("dateSel").value=dflt;$("fltSel").value=flt;$("sortSel").value=effSort;$("qSearch").value=qsearch;
  let qs=[];
@@ -1529,14 +1528,22 @@ function drawNodes(){
   const chip=(label,n,val)=>{const b=document.createElement("button");b.className="ch-chip"+(chflt===val?" on":"");b.innerHTML=`${esc(label)}<small>${n}</small>`;b.onclick=()=>{chflt=val;drawNodes()};bar.appendChild(b)};
   if(chs.length){chip("전체",all.length,"all");chs.forEach(c=>chip(chText(c),cnt(c.id),c.id));if(cnt("none"))chip("미분류",cnt("none"),"none")}
   const mg=document.createElement("button");mg.className="ch-chip act";mg.textContent=chs.length?"⚙ 챕터 관리":"＋ 챕터 만들기";mg.onclick=openChMgr;bar.appendChild(mg);
-  if(chs.length){const mv=document.createElement("button");mv.className="ch-chip act";mv.textContent=moveMode?"✓ 이동 끝내기":"↪ 문제를 챕터로 이동";if(moveMode)mv.classList.add("live");mv.onclick=()=>{moveMode=!moveMode;moveSel.clear();drawNodes()};bar.appendChild(mv)}
+  {const mv=document.createElement("button");mv.className="ch-chip act";mv.textContent=moveMode?"✓ 선택 끝내기":(chs.length?"☑ 선택 · 이동 · 삭제":"☑ 문제 선택 · 삭제");if(moveMode)mv.classList.add("live");mv.onclick=()=>{moveMode=!moveMode;moveSel.clear();drawNodes()};bar.appendChild(mv)}
  };
  const drawMove=()=>{
   const mb=$("moveBar");if(!moveMode){mb.innerHTML="";return}
-  mb.innerHTML=`<div class="move-bar"><b id="mvCnt"></b><button class="smallbtn xs" id="mvAll">보이는 문제 모두 선택</button><button class="smallbtn xs" id="mvNone">선택 해제</button><span>→</span><select id="mvTo" aria-label="옮길 챕터">${chOpts(sel,"","미분류 (챕터 없음)")}</select><button class="smallbtn xs primary" id="mvGo">이동</button></div>`;
+  mb.innerHTML=`<div class="move-bar"><b id="mvCnt"></b><button class="smallbtn xs" id="mvAll">보이는 문제 모두 선택</button><button class="smallbtn xs" id="mvNone">선택 해제</button>${chs.length?`<span>→</span><select id="mvTo" aria-label="옮길 챕터">${chOpts(sel,"","미분류 (챕터 없음)")}</select><button class="smallbtn xs primary" id="mvGo">이동</button>`:""}<button class="smallbtn xs danger" id="mvDel" style="margin-left:auto">선택 삭제</button></div>`;
   $("mvAll").onclick=()=>{qs.forEach(q=>moveSel.add(q.id));fill();updMove()};
   $("mvNone").onclick=()=>{moveSel.clear();fill();updMove()};
-  $("mvGo").onclick=()=>{
+  $("mvDel").onclick=()=>{
+   if(!moveSel.size)return toast("삭제할 문제를 먼저 골라 주세요");
+   if(!ready)return cloud(()=>{});
+   const list=Q.filter(q=>moveSel.has(q.id));
+   if(!list.length)return;
+   if(!confirm(`선택한 문제 ${list.length}개와 학습 기록을 삭제할까요?\n되돌릴 수 없어요. 먼저 [백업(JSON)]을 받아 두면 안전해요.`))return;
+   moveSel.clear();removeQs(list);toast(`${list.length}문제를 삭제했어요`);
+  };
+  if($("mvGo"))$("mvGo").onclick=()=>{
    if(!moveSel.size)return toast("옮길 문제를 먼저 골라 주세요");
    if(!ready)return cloud(()=>{});
    const to=$("mvTo").value,list=Q.filter(q=>moveSel.has(q.id));
