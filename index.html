@@ -447,6 +447,16 @@ a.smallbtn{text-decoration:none;display:inline-block}
 .late-acts{display:flex;gap:4px;flex-shrink:0}
 .late-acts .late-drop{color:var(--muted)}
 
+.st-drop{margin:10px 0 2px;font-size:12.5px;color:var(--muted)}
+.st-drop .drop-sum{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.st-drop b{color:var(--ink-2);font-weight:600}
+.st-drop .drop-n{color:var(--ochre)}
+.st-drop details{margin-top:6px}
+.st-drop summary{cursor:pointer;font-size:12px}
+.drop-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.drop-d{font-size:11.5px;flex-shrink:0}
+.drop-t{flex:1;min-width:0;color:var(--ink);word-break:break-word;text-decoration:line-through;opacity:.75}
+
 /* Editorial Callout */
 .guide{
  background:transparent;
@@ -1088,6 +1098,7 @@ details.box-card summary{cursor:pointer}
 <div class="sw-sum" id="swSum"></div>
 </div>
 <div class="st-week" id="stWeek"></div>
+<div class="st-drop" id="stDrop"></div>
 <div class="st-quick"><button class="smallbtn xs" data-st="10">+10분</button><button class="smallbtn xs" data-st="30">+30분</button><button class="smallbtn xs" data-st="60">+1시간</button><button class="smallbtn xs" data-st="-10">-10분</button><button class="smallbtn danger xs" id="stReset">초기화</button></div>
 <details class="st-manual"><summary>직접 입력</summary>
 <div class="st-row"><input id="stH" type="number" min="0" max="24" inputmode="numeric" placeholder="0" aria-label="시간"><span>시간</span><input id="stM" type="number" min="0" max="59" inputmode="numeric" placeholder="0" aria-label="분"><span>분</span><button class="smallbtn primary xs" id="stSave">저장</button><span class="st-note">휴대폰·잡담·멍때림을 뺀 집중 시간만 적으세요.</span></div>
@@ -1324,7 +1335,7 @@ $("themeBtn").onclick=()=>{
 syncTheme();
 
 let Q=[],R={},H={},CHAP={},uid=null,ready=false;
-let T=[],tdDay=null,ST={},tdType="mit",SH={},BH={},SS={},GOAL=240,D=[],N=[],notesOk=true;
+let T=[],DR=[],tdDay=null,ST={},tdType="mit",SH={},BH={},SS={},GOAL=240,D=[],N=[],notesOk=true;
 let sel=subjects[0].name,flt="all",dflt="all",queue=[],qi=0,cur=null,editId=null,locked=false,again=new Set(),retryList=[],retryRound=false,t0=0,tick=null;
 let hintLv=0,confLv=null;
 
@@ -2006,7 +2017,7 @@ $("importFile").onchange=async e=>{
   let dChanged=false;(Array.isArray(j.dump)?j.dump:[]).forEach(x=>{if(x&&x.text&&!D.some(y=>y.text===x.text)){D.push({id:newId(),text:String(x.text),created:x.created||today()});dChanged=true}});
   if(dChanged)items.push([dumpDoc(),{items:D}]);
   let tChanged=false;(Array.isArray(j.todos)?j.todos:[]).forEach(x=>{if(x&&x.text&&x.date&&!T.some(y=>y.id===x.id)){T.push({...x,id:x.id||newId()});tChanged=true}});
-  if(tChanged)items.push([tDoc(),{items:T}]);
+  if(tChanged)items.push([tDoc(),{items:T,dropped:DR}]);
   if(j.exam&&!ST.exam){ST.exam=j.exam;items.push([sDoc(),{...ST}])}
   (Array.isArray(j.notes)?j.notes:[]).forEach(x=>{if(!x||!x.body||N.some(y=>y.subject===x.subject&&y.title===x.title))return;const nid=x.id&&!N.some(y=>y.id===String(x.id))?String(x.id):newId(),n={id:nid,subject:x.subject||"기타",title:String(x.title||"제목 없음"),body:String(x.body),created:x.created||today(),updated:x.updated||x.created||today()};N.push(n);items.push([nDoc(nid),n])});
   refresh();await cloud(()=>batchSet(items));alert(`${n}개 문제를 가져왔습니다.`);
@@ -2026,6 +2037,10 @@ function renderStudy(force){
  const days=[];for(let i=6;i>=0;i--)days.push(addDays(tdDay,-i));
  const vals=days.map(d=>SH[d]||0),sum=vals.reduce((a,b)=>a+b,0),mx=Math.max(240,...vals),wk=["일","월","화","수","목","금","토"];
  $("stWeek").innerHTML=days.map((d,i)=>`<div class="st-col${d===tdDay?" cur":""}" title="${d}: ${fmtMin(vals[i])}"><div class="st-val">${vals[i]?(vals[i]/60).toFixed(1).replace(/\.0$/,"")+"h":""}</div><div class="st-bar">${vals[i]?`<i style="height:${vals[i]/mx*100}%"></i>`:""}</div><small>${wk[new Date(d+"T00:00:00").getDay()]}</small></div>`).join("");
+ {const wset=new Set(days),dropW=DR.filter(x=>wset.has(x.droppedAt)),doneW=T.filter(x=>x.done&&wset.has(x.date)).length,dEl=$("stDrop"),wasOpen=dEl.querySelector("details")?.open;
+  const rows=DR.slice().sort((a,b)=>(b.droppedAt||"").localeCompare(a.droppedAt||"")).slice(0,30).map(x=>`<div class="drop-row"><span class="drop-d">${shortD(x.droppedAt||x.date)}</span><span class="drop-t">${esc(x.text)}</span><button class="smallbtn xs" data-restore="${esc(x.id)}">되살리기</button></div>`).join("");
+  dEl.innerHTML=`<div class="drop-sum"><span>최근 7일 <b>완료 ${doneW}</b> · <b class="drop-n">포기 ${dropW.length}</b></span><span>누적 포기 <b>${DR.length}개</b></span></div>`+(DR.length?`<details${wasOpen?" open":""}><summary>포기한 일 보기</summary>${rows}</details>`:"");
+  dEl.querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>restoreDropped(b.dataset.restore));}
  $("stSum").textContent=`최근 7일 합계 ${fmtMin(sum)} · 하루 평균 ${fmtMin(sum/7)}`;
  $("swSum").innerHTML=`<span><em>공부</em><b>${fmtMin(SH[tdDay]||0)}</b></span><span class="r"><em>휴식</em><b>${fmtMin(BH[tdDay]||0)}</b></span>`;
  {const st=SH[tdDay]||0,br=BH[tdDay]||0,tot=st+br,se=SS[tdDay]||{n:0,sum:0,max:0},pc=Math.min(100,Math.round(st/GOAL*100));
@@ -2290,7 +2305,7 @@ window.addEventListener("storage",e=>{if(e.key===SW_KEY){SW=swLoad();swRender()}
 
 // ---- 뇌과학적 할 일 / 하루 계획 ----
 const tDoc=()=>doc(fs,"vaults",uid,"meta","todos"),sDoc=()=>doc(fs,"vaults",uid,"meta","settings");
-const saveT=()=>cloud(()=>setDoc(tDoc(),{items:T}));
+const saveT=()=>{if(DR.length>300)DR=DR.slice(-300);return cloud(()=>setDoc(tDoc(),{items:T,dropped:DR}))};
 const SUN_MAX=3;
 const nextSunday=()=>{const n=(7-new Date().getDay())%7||7;return addDays(today(),n)};
 const sunCarried=d=>T.filter(x=>!x.done&&x.date===d&&(x.moves||[]).length&&x.moves[x.moves.length-1].to===d).length;
@@ -2302,8 +2317,12 @@ function lateMove(x,nd,msg,isSun){
  toast(msg,"되돌리기",()=>{x.date=prevDate;if(prevMoves)x.moves=prevMoves;else delete x.moves;saveT();renderTodo()});
 }
 function lateDrop(x){
- T=T.filter(y=>y.id!==x.id);saveT();renderTodo();
- toast("포기했어요. 목록이 한결 가벼워졌어요","되돌리기",()=>{T.push(x);saveT();renderTodo()});
+ T=T.filter(y=>y.id!==x.id);DR.push({...x,droppedAt:today()});saveT();renderTodo();
+ toast("포기로 기록했어요. 목록이 한결 가벼워졌어요","되돌리기",()=>{DR=DR.filter(y=>y.id!==x.id);T.push(x);saveT();renderTodo()});
+}
+function restoreDropped(id){
+ const d=DR.find(y=>y.id===id);if(!d)return;
+ const{droppedAt,...x}=d;DR=DR.filter(y=>y.id!==id);T.push(x);saveT();renderTodo();toast("포기했던 일을 되살렸어요");
 }
 const MIT_MAX=3;
 const shortD=d=>d.slice(5).replace("-","/");
@@ -3006,7 +3025,7 @@ async function start(code,remember){
  try{
   const[qs,rs,hs,ts,ss,shs,dms,nts,chs0]=await Promise.all([getDocs(qCol()),getDocs(rCol()),getDoc(hDoc()),getDoc(tDoc()),getDoc(sDoc()),getDoc(shDoc()),getDoc(dumpDoc()),getDocs(nCol()).catch(()=>null),getDoc(chDoc()).catch(()=>null)]);
   Q=qs.docs.map(d=>({...d.data(),id:d.id}));R={};rs.docs.forEach(d=>R[d.id]=d.data());H=hs.exists()?hs.data().days||{}:{};
-  CHAP=chs0&&chs0.exists()?chs0.data().list||{}:{};T=(ts.exists()?ts.data().items||[]:[]).filter(x=>x.date>=addDays(today(),-60)||!x.done);tdDay=today();ST=ss.exists()?ss.data():{};SH=shs.exists()?shs.data().days||{}:{};BH=shs.exists()?shs.data().brk||{}:{};SS=shs.exists()?shs.data().ses||{}:{};GOAL=shs.exists()&&shs.data().goal||240;D=dms.exists()?dms.data().items||[]:[];notesOk=!!nts;N=nts?nts.docs.map(d=>({...d.data(),id:d.id})):[];
+  CHAP=chs0&&chs0.exists()?chs0.data().list||{}:{};T=(ts.exists()?ts.data().items||[]:[]).filter(x=>x.date>=addDays(today(),-60)||!x.done);DR=ts.exists()&&Array.isArray(ts.data().dropped)?ts.data().dropped:[];tdDay=today();ST=ss.exists()?ss.data():{};SH=shs.exists()?shs.data().days||{}:{};BH=shs.exists()?shs.data().brk||{}:{};SS=shs.exists()?shs.data().ses||{}:{};GOAL=shs.exists()&&shs.data().goal||240;D=dms.exists()?dms.data().items||[]:[];notesOk=!!nts;N=nts?nts.docs.map(d=>({...d.data(),id:d.id})):[];
   ready=true;$("warn").style.display="none";
   if(remember)LS.set("rq_code",code);else LS.del("rq_code");
  }catch(e){
