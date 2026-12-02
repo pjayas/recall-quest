@@ -437,6 +437,16 @@ a.smallbtn{text-decoration:none;display:inline-block}
  margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;
 }
 
+.td-late{flex-direction:column;align-items:stretch;gap:6px}
+.td-late .late-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.td-late .late-hint{font-size:11.5px;font-weight:400;opacity:.8}
+.late-list{display:flex;flex-direction:column;gap:6px}
+.late-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card,#fff);border:1px solid var(--ochre-line);border-radius:7px;padding:6px 8px}
+.late-t{min-width:0;flex:1;color:var(--ink);font-weight:500;word-break:break-word}
+.late-sub{font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+.late-acts{display:flex;gap:4px;flex-shrink:0}
+.late-acts .late-drop{color:var(--muted)}
+
 /* Editorial Callout */
 .guide{
  background:transparent;
@@ -2281,6 +2291,20 @@ window.addEventListener("storage",e=>{if(e.key===SW_KEY){SW=swLoad();swRender()}
 // ---- 뇌과학적 할 일 / 하루 계획 ----
 const tDoc=()=>doc(fs,"vaults",uid,"meta","todos"),sDoc=()=>doc(fs,"vaults",uid,"meta","settings");
 const saveT=()=>cloud(()=>setDoc(tDoc(),{items:T}));
+const SUN_MAX=3;
+const nextSunday=()=>{const n=(7-new Date().getDay())%7||7;return addDays(today(),n)};
+const sunCarried=d=>T.filter(x=>!x.done&&x.date===d&&(x.moves||[]).length&&x.moves[x.moves.length-1].to===d).length;
+function lateMove(x,nd,msg,isSun){
+ if(isSun&&sunCarried(nd)>=SUN_MAX)return alert(`일요일에는 밀린 일을 ${SUN_MAX}개까지만 옮길 수 있어요. 하나는 포기하거나 오늘 해보는 건 어때요?`);
+ if(x.type==="mit"&&mitCount(nd,x.id)>=MIT_MAX)return mitFull();
+ const prevDate=x.date,prevMoves=x.moves?x.moves.slice():null;
+ moveTodo(x,nd);saveT();renderTodo();
+ toast(msg,"되돌리기",()=>{x.date=prevDate;if(prevMoves)x.moves=prevMoves;else delete x.moves;saveT();renderTodo()});
+}
+function lateDrop(x){
+ T=T.filter(y=>y.id!==x.id);saveT();renderTodo();
+ toast("포기했어요. 목록이 한결 가벼워졌어요","되돌리기",()=>{T.push(x);saveT();renderTodo()});
+}
 const MIT_MAX=3;
 const shortD=d=>d.slice(5).replace("-","/");
 function moveTodo(x,nd){if(nd===x.date)return;(x.moves=x.moves||[]).push({from:x.date,to:nd});x.date=nd}
@@ -2477,7 +2501,32 @@ function renderTodo(){
  const ghosts=T.filter(x=>x.date!==tdDay&&(x.moves||[]).some(m=>m.from===tdDay)).sort(sortFn);
  const late=T.filter(x=>!x.done&&x.date<today()),lb=$("tdLate");
  lb.classList.toggle("hide",!late.length||tdDay!==today());lb.innerHTML="";
- if(late.length){const sp=document.createElement("span");sp.textContent=`밀린 일 ${late.length}개`;const b=document.createElement("button");b.className="smallbtn xs";b.textContent="오늘로 옮기기";b.onclick=()=>{late.forEach(x=>moveTodo(x,today()));saveT();renderTodo()};lb.append(sp,b)}
+ if(late.length){
+  late.sort(sortFn);
+  const head=document.createElement("div");head.className="late-head";
+  const sp=document.createElement("span");sp.textContent=`밀린 일 ${late.length}개`;
+  const hint=document.createElement("span");hint.className="late-hint";hint.textContent=`하나씩 골라 주세요 · 일요일(${shortD(nextSunday())})에는 최대 ${SUN_MAX}개까지`;
+  head.append(sp,hint);lb.appendChild(head);
+  const list=document.createElement("div");list.className="late-list";
+  late.forEach(x=>{
+   const it=document.createElement("div");it.className="late-item";
+   const t=document.createElement("div");t.className="late-t";
+   const pc=postCount(x);
+   t.textContent=x.text;
+   const sub=document.createElement("div");sub.className="late-sub";
+   sub.textContent=`${shortD(x.date)}부터 밀림`+(pc>=2?` · ${pc}번 미뤘어요, 더 작게 쪼개보세요`:"");
+   t.appendChild(sub);
+   const bt=document.createElement("div");bt.className="late-acts";
+   const mk=(label,cls,fn)=>{const b=document.createElement("button");b.className="smallbtn xs "+cls;b.textContent=label;b.onclick=fn;return b};
+   bt.append(
+    mk("오늘","",()=>lateMove(x,today(),"오늘로 옮겼어요")),
+    mk("일요일로","late-sun",()=>lateMove(x,nextSunday(),`일요일(${shortD(nextSunday())})로 옮겼어요`,true)),
+    mk("포기","late-drop",()=>lateDrop(x))
+   );
+   it.append(t,bt);list.appendChild(it);
+  });
+  lb.appendChild(list);
+ }
 
  const box=$("tdList");box.innerHTML="";
  if(!l.length){
@@ -2980,4 +3029,3 @@ const saved=LS.get("rq_code");if(saved)start(saved,true);
 </script>
 </body>
 </html>
-
