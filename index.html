@@ -457,6 +457,14 @@ a.smallbtn{text-decoration:none;display:inline-block}
 .drop-d{font-size:11.5px;flex-shrink:0}
 .drop-t{flex:1;min-width:0;color:var(--ink);word-break:break-word;text-decoration:line-through;opacity:.75}
 
+.dd-bar{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 18px}
+.dd-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:4px 12px;font-size:12.5px;color:var(--ink-2);box-shadow:var(--shadow)}
+.dd-chip b{color:var(--green);font-weight:700;font-variant-numeric:tabular-nums}
+.dd-chip.soon b{color:var(--ochre)}
+.dd-chip small{color:var(--muted);font-size:11.5px}
+.dd-add{border:1px dashed var(--line-strong);background:transparent;border-radius:99px;padding:4px 12px;font-size:12.5px;color:var(--muted)}
+.dd-add:hover{background:var(--soft);color:var(--ink)}
+#ddRows .chm-row input[type="date"]{flex:none;width:150px}
 /* Editorial Callout */
 .guide{
  background:transparent;
@@ -1022,7 +1030,7 @@ details.box-card summary{cursor:pointer}
 </div>
 
 <div class="side-sec">
-<div class="side-label"><span>오늘의 브리핑</span><button class="smallbtn xs" id="examBtn">시험일</button></div>
+<div class="side-label"><span>오늘의 브리핑</span><button class="smallbtn xs" id="examBtn">D-day</button></div>
 <div class="brief-card">
 <div class="brief-top"><span id="goalText"></span></div>
 <div class="goal-bar"><i id="goalBar"></i></div>
@@ -1052,6 +1060,7 @@ details.box-card summary{cursor:pointer}
 <h1 id="pageTitle">오늘</h1>
 <span class="top-date" id="topDate"></span>
 </div>
+<div class="dd-bar" id="ddBar"></div>
 
 <div id="homeView">
 <div class="todo" id="reviewBox">
@@ -1259,6 +1268,11 @@ details.box-card summary{cursor:pointer}
 <div class="subtle" id="chSub" style="margin-top:12px"></div>
 <div id="chRows"></div>
 </div></div>
+<div class="modalback" id="ddBack"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="ddTitle">
+<div class="modalhead"><span id="ddTitle">D-day 관리</span><button class="close" id="ddClose">닫기</button></div>
+<div class="subtle" style="margin-top:12px">이름과 날짜를 적으면 상단에 D-day로 표시돼요. 가장 가까운 날짜는 사이드바 브리핑에도 나와요.</div>
+<div id="ddRows"></div>
+</div></div>
 <div class="modalback" id="sumBack"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
 <div class="modalhead"><span id="sumTitle">복습 완료</span></div>
 <div id="sumBody"></div>
@@ -1420,9 +1434,10 @@ function updateTop(){
   $("rvInfo").textContent=`복습 예정 ${a.length} · 새 문제 ${b.length} · 오늘 푼 문제 ${done}`;
   $("rvBar").style.width=(done+n?Math.round(done/(done+n)*100):0)+"%";
   $("rvStart").disabled=!n;$("rvWeak").disabled=!w;$("rvWeak").textContent=w?`취약 문제 풀기 (${w})`:"취약 문제 없음"}
- const rem=a.length+b.length,tg=Math.min(cap(),done+rem),ex=ST.exam;
- let dd="시험일 미설정";
- if(ex){const n=dayDiff(today(),ex);dd=(n>0?`D-${n}`:n===0?"D-DAY":`D+${-n}`)+` (${ex.slice(5)})`}
+ const rem=a.length+b.length,tg=Math.min(cap(),done+rem),nx=ddNext();
+ let dd="D-day 미설정";
+ if(nx)dd=`${nx.name} ${ddLabel(dayDiff(today(),nx.date))}`;
+ renderDD();
  $("goalText").textContent=dd+" · "+(tg===0?"복습 없음":(rem===0||done>=tg)?`목표 완료 (${done})`:`${done}/${tg}`);
  $("goalBar").style.width=(tg?Math.min(100,done/tg*100):0)+"%";
 }
@@ -1997,7 +2012,7 @@ $("wipeBtn").onclick=()=>{
 
 // ---- 백업 / 복원 ----
 $("exportBtn").onclick=()=>{
- const blob=new Blob([JSON.stringify({version:5,questions:Q,records:R,history:H,study:SH,rest:BH,sessions:SS,chapters:CHAP,dump:D,todos:T,exam:ST.exam||"",notes:N.filter(n=>n.type!=="pdf")},null,1)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({version:5,questions:Q,records:R,history:H,study:SH,rest:BH,sessions:SS,chapters:CHAP,dump:D,todos:T,exam:ST.exam||"",dd:ddList(),notes:N.filter(n=>n.type!=="pdf")},null,1)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`recall-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href);
  if(N.some(n=>n.type==="pdf"))toast("PDF 노트는 백업 파일에 포함되지 않아요. 원본 PDF는 따로 보관해 두세요.");
 };
@@ -2032,6 +2047,7 @@ $("importFile").onchange=async e=>{
   let tChanged=false;(Array.isArray(j.todos)?j.todos:[]).forEach(x=>{if(x&&x.text&&x.date&&!T.some(y=>y.id===x.id)){T.push({...x,id:x.id||newId()});tChanged=true}});
   if(tChanged)items.push([tDoc(),{items:T,dropped:DR}]);
   if(j.exam&&!ST.exam){ST.exam=j.exam;items.push([sDoc(),{...ST}])}
+  if(Array.isArray(j.dd)){const dl=ddList();let c=false;j.dd.forEach(x=>{if(x&&x.name&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&!dl.some(y=>y.name===x.name&&y.date===x.date)){dl.push({id:newId(),name:String(x.name).slice(0,20),date:x.date});c=true}});if(c)items.push([sDoc(),{dd:ST.dd}])}
   (Array.isArray(j.notes)?j.notes:[]).forEach(x=>{if(!x||!x.body||N.some(y=>y.subject===x.subject&&y.title===x.title))return;const nid=x.id&&!N.some(y=>y.id===String(x.id))?String(x.id):newId(),n={id:nid,subject:x.subject||"기타",title:String(x.title||"제목 없음"),body:String(x.body),created:x.created||today(),updated:x.updated||x.created||today()};N.push(n);items.push([nDoc(nid),n])});
   refresh();await cloud(()=>batchSet(items));alert(`${n}개 문제를 가져왔습니다.`);
  }catch(err){alert("파일을 읽을 수 없습니다: "+err.message)}
@@ -3023,12 +3039,47 @@ function addDump(){
 $("dumpAdd").onclick=addDump;
 $("dumpText").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();addDump()}};
 
-$("examBtn").onclick=()=>{
- const v=prompt("시험 날짜를 입력하세요 (예: 2027-01-10)\n비우면 삭제됩니다.",ST.exam||"");
- if(v===null)return;const t=v.trim();
- if(t&&(!/^\d{4}-\d{2}-\d{2}$/.test(t)||isNaN(new Date(t+"T00:00:00"))))return alert("YYYY-MM-DD 형식으로 입력해 주세요.");
- ST.exam=t;cloud(()=>setDoc(sDoc(),{exam:t},{merge:true}));updateTop();
-};
+// ---- D-day (여러 개) ----
+const ddLabel=n=>n>0?`D-${n}`:n===0?"D-DAY":`D+${-n}`;
+function ddList(){if(!Array.isArray(ST.dd))ST.dd=ST.exam?[{id:newId(),name:"시험",date:ST.exam}]:[];return ST.dd}
+const ddSave=()=>cloud(()=>setDoc(sDoc(),{dd:ST.dd},{merge:true}));
+const ddNext=()=>ddList().filter(x=>x.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0]||null;
+function renderDD(){
+ const bar=$("ddBar");if(!bar)return;bar.innerHTML="";
+ ddList().filter(x=>x.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6).forEach(x=>{
+  const n=dayDiff(today(),x.date),c=document.createElement("button");c.className="dd-chip"+(n<=7?" soon":"");c.style.cursor="pointer";
+  c.innerHTML=`${esc(x.name)} <b>${ddLabel(n)}</b><small>${x.date.slice(5).replace("-","/")}</small>`;c.onclick=openDD;bar.appendChild(c);
+ });
+ const add=document.createElement("button");add.className="dd-add";add.textContent=ddList().length?"＋ 편집":"＋ D-day 추가";add.onclick=openDD;bar.appendChild(add);
+}
+function openDD(){$("ddBack").classList.add("open");drawDD()}
+function closeDD(){$("ddBack").classList.remove("open");updateTop()}
+function drawDD(focusNew){
+ const box=$("ddRows");box.innerHTML="";
+ ddList().slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>{
+  const row=document.createElement("div");row.className="chm-row";
+  row.innerHTML=`<input class="chm-name" value="${esc(x.name)}" maxlength="20" aria-label="이름"><input type="date" value="${esc(x.date)}" aria-label="날짜"><span class="chm-n">${esc(ddLabel(dayDiff(today(),x.date)))}</span><button class="smallbtn danger xs">삭제</button>`;
+  const[ni,di]=row.querySelectorAll("input"),del=row.querySelector("button");
+  ni.onchange=()=>{x.name=ni.value.trim()||"D-day";ni.value=x.name;ddSave()};
+  di.onchange=()=>{if(!di.value){di.value=x.date;return}x.date=di.value;ddSave();drawDD()};
+  del.onclick=()=>{ST.dd=ddList().filter(y=>y.id!==x.id);ddSave();drawDD()};
+  box.appendChild(row);
+ });
+ const add=document.createElement("div");add.className="chm-row chm-add";
+ add.innerHTML=`<input class="chm-name" id="ddNewName" placeholder="이름 (예: 한국사 시험)" maxlength="20" aria-label="새 이름"><input type="date" id="ddNewDate" aria-label="새 날짜"><span class="chm-n"></span><button class="smallbtn primary xs" id="ddNewBtn">추가</button>`;
+ box.appendChild(add);
+ const go=()=>{
+  const name=$("ddNewName").value.trim(),date=$("ddNewDate").value;
+  if(!name||!date)return toast("이름과 날짜를 모두 입력해 주세요");
+  ddList().push({id:newId(),name,date});ddSave();drawDD(true);
+ };
+ $("ddNewBtn").onclick=go;$("ddNewName").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)go()};
+ if(focusNew)$("ddNewName").focus();
+}
+$("examBtn").onclick=openDD;
+$("ddClose").onclick=closeDD;
+$("ddBack").addEventListener("click",e=>{if(e.target===$("ddBack"))closeDD()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ddBack").classList.contains("open")){e.preventDefault();closeDD()}});
 
 // ---- 로그인 (접근 번호 = Firestore 경로 vaults/{번호}) ----
 function showLogin(msg){$("loader").classList.add("hide");$("loginScreen").classList.remove("hide");$("diag").textContent=msg||""}
