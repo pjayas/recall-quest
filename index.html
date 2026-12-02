@@ -457,34 +457,6 @@ a.smallbtn{text-decoration:none;display:inline-block}
 .drop-d{font-size:11.5px;flex-shrink:0}
 .drop-t{flex:1;min-width:0;color:var(--ink);word-break:break-word;text-decoration:line-through;opacity:.75}
 
-.rm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
-.rm-dday{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--ink)}
-.rm-tl-bar{position:relative;display:flex;gap:3px;height:36px}
-.rm-seg{border:1px solid;border-radius:6px;display:flex;align-items:center;justify-content:center;min-width:0;padding:0 4px;font-size:11px;font-weight:500;overflow:hidden;opacity:.65}
-.rm-seg.cur{opacity:1;font-weight:700}
-.rm-seg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rm-now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:2px}
-.rm-line{font-size:13px;color:var(--ink-2);margin-top:12px}
-.rm-line .good{color:var(--green);font-weight:600}.rm-line .late{color:var(--ochre);font-weight:600}
-.rm-next{margin-top:8px}
-.rm-ms{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
-.rm-ms:last-child{border-bottom:0}
-.rm-msn{flex:1;min-width:0;color:var(--ink)}
-.rm-msd{font-size:11.5px;font-weight:600;color:var(--muted);min-width:56px;text-align:right}
-.rm-ms.over .rm-msd{color:var(--ochre)}
-.rm-ms.done .rm-msn,.rm-ms.done input[data-ms="name"]{text-decoration:line-through;opacity:.6}
-.rm-ms input[type="date"],.rm-ms input[data-ms="name"],.rm-ph input,.rm-ph select{border:1px solid var(--line);border-radius:7px;padding:5px 8px;font:inherit;font-size:12.5px;background:var(--input);color:var(--ink)}
-.rm-ms input[data-ms="name"]{flex:1;min-width:140px}
-.rm-det{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
-.rm-det summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted)}
-.rm-btns{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}
-.rm-ph{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
-.rm-ph input[data-ph="name"]{flex:1;min-width:110px}
-.rm-sbh{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;font-weight:600;color:var(--ink)}
-.rm-sbh em{font-style:normal;font-size:12px;font-weight:400;color:var(--muted)}
-.rm-ch{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0 4px 12px;font-size:12.5px;color:var(--ink)}
-.rm-ck{display:flex;gap:10px}
-.rm-ck label{display:flex;align-items:center;gap:4px;color:var(--ink-2);cursor:pointer}
 /* Editorial Callout */
 .guide{
  background:transparent;
@@ -1038,7 +1010,6 @@ details.box-card summary{cursor:pointer}
 <div class="nav-group">
 <button class="nav active" id="homeNav">오늘 · 할 일</button>
 <button class="nav" id="studyNav">과목 · 문제</button>
-<button class="nav" id="roadNav">장기 로드맵</button>
 <button class="nav" id="notesNav"><span>정리 노트</span><b id="noteCount">0</b></button>
 <button class="nav" id="reviewNav"><span>오늘의 백지복습</span><b id="reviewCount">0</b></button>
 <button class="nav" id="wrongNav"><span>취약 문제</span><b id="weakCount">0</b></button>
@@ -1194,7 +1165,6 @@ details.box-card summary{cursor:pointer}
 <div class="actionrow"><button class="smallbtn primary" id="ntSave">저장</button><button class="smallbtn" id="ntCancel">취소</button></div>
 </div>
 </div>
-<div id="roadView" style="display:none"></div>
 <div id="studyView" style="display:none">
 <div class="sectionhead desktop-hide"><h2>과목 선택</h2></div>
 <section class="subjects desktop-hide" id="subjects"></section>
@@ -1845,93 +1815,20 @@ $("qeSave").onclick=()=>{
 $("closeModal").onclick=closeModal;
 $("modalback").onclick=e=>{if(e.target===$("modalback"))closeModal()};
 
-// ---- 장기 로드맵 ----
-const RM_COL=["green","blue","ochre","red"],RM_MY_EXAM="2028-11-25",rmOpen=new Set();
-const rmGet=()=>{const r=ST.road=ST.road||{};if(!Array.isArray(r.phases))r.phases=[];if(!r.done||typeof r.done!=="object")r.done={};if(!Array.isArray(r.miles))r.miles=[];return r};
-const saveRoad=()=>cloud(()=>setDoc(sDoc(),{road:ST.road},{merge:true}));
-function rmMyPlan(){
- const P=(name,pass,start,end)=>({id:newId(),name,pass,start,end}),M=(date,name)=>({id:newId(),date,name,done:false});
- return{
-  phases:[P("1회독",1,today(),"2027-07-31"),P("2회독",2,"2027-08-01","2028-02-29"),P("기출 · 서술형",0,"2028-03-01","2028-07-31"),P("모의 · 마무리",0,"2028-08-01",RM_MY_EXAM)],
-  miles:[M("2027-01-31","데이터베이스 1회독 완료"),M("2027-03-31","한국사능력검정시험 심화 3급 이상 취득"),M("2027-07-31","1회독 종료 (네트워크·인공지능·교과교육론·교육학)"),M("2028-02-29","2회독 완료"),M("2028-05-31","교육실습 (시기 확정 시 수정)"),M("2028-08-31","대학원 졸업 · 교원자격증 확인"),M("2028-10-10","원서접수 (공고 후 수정)"),M(RM_MY_EXAM,"1차 시험 (공고 후 수정)")]};
-}
-function rmStats(){
- const rd=rmGet(),t=today();
- const subs=subjects.map(sb=>{const chs=chList(sb.name);let n=0;chs.forEach(c=>{const d=rd.done[c.id]||{};if(d[1])n++;if(d[2])n++});return{sb,chs,n,max:chs.length*2}});
- const total=subs.reduce((a,x)=>a+x.chs.length,0);let exp=0,act=0,tgt=0;
- [1,2].forEach(k=>{const p=rd.phases.find(x=>x.pass===k);if(!p)return;const span=Math.max(1,dayDiff(p.start,p.end)+1);exp+=total*Math.min(1,Math.max(0,(dayDiff(p.start,t)+1)/span));tgt+=total;subs.forEach(x=>x.chs.forEach(c=>{if((rd.done[c.id]||{})[k])act++}))});
- return{subs,total,exp,act,tgt};
-}
-function renderRoad(){
- const v=$("roadView"),rd=rmGet(),t=today(),ex=ST.exam,S=rmStats();
- const ph=rd.phases.slice().sort((a,b)=>a.start.localeCompare(b.start)),n=ex?dayDiff(t,ex):null,curP=ph.find(p=>p.start<=t&&t<=p.end);
- const msRow=(m,full)=>{const dd=dayDiff(t,m.date),tag=m.done?"완료":dd>0?`D-${dd}`:dd===0?"오늘":`${-dd}일 지남`;
-  return`<div class="rm-ms${m.done?" done":""}${!m.done&&dd<0?" over":""}" data-id="${esc(m.id)}"><input type="checkbox" data-ms="done"${m.done?" checked":""} aria-label="완료">${full?`<input type="date" data-ms="date" value="${esc(m.date)}" aria-label="날짜"><input data-ms="name" value="${esc(m.name)}" aria-label="내용">`:`<span class="rm-msn">${esc(m.name)}</span>`}<span class="rm-msd">${tag}</span>${full?`<button class="td-x" data-act="delms" aria-label="삭제">✕</button>`:""}</div>`};
- let h=`<div class="todo"><div class="rm-head"><div><div class="rm-dday">${ex?(n>0?`D-${n}`:n===0?"D-DAY":`D+${-n}`):"시험일 미설정"}</div><div class="st-sub">${ex?`${ex}${curP?` · 지금은 <b>${esc(curP.name)}</b>`:""}`:"시험일을 정해 주세요"}</div></div><button class="smallbtn xs" data-act="exam">${ex?"시험일 변경":"시험일 설정"}</button></div>`;
- if(ph.length){
-  const a=ph[0].start,b=ph.reduce((m,p)=>p.end>m?p.end:m,ph[0].end),tot=Math.max(1,dayDiff(a,b)+1),pos=Math.min(100,Math.max(0,dayDiff(a,t)/tot*100));
-  h+=`<div class="rm-tl-bar">${ph.map(p=>{const c=RM_COL[rd.phases.indexOf(p)%4];return`<div class="rm-seg${p===curP?" cur":""}" style="flex:${Math.max(1,dayDiff(p.start,p.end)+1)};background:var(--${c}-soft);border-color:var(--${c});color:var(--${c})" title="${esc(p.name)} ${p.start} ~ ${p.end}"><span>${esc(p.name)}</span></div>`}).join("")}${t>=a&&t<=b?`<i class="rm-now" style="left:${pos}%"></i>`:""}</div>`;
- }
- if(S.tgt){const gap=S.act-S.exp,pc=Math.round(S.act/S.tgt*100);h+=`<div class="rm-line">개념 진도 <b>${pc}%</b> · <span class="${gap<=-1?"late":"good"}">${gap>=1?`계획보다 ${Math.round(gap)}단원 앞섬`:gap>-1?"계획대로":`계획보다 ${Math.round(-gap)}단원 늦음`}</span></div>`}
- const next=rd.miles.filter(m=>!m.done).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
- if(next.length)h+=`<div class="rm-next">${next.map(m=>msRow(m,false)).join("")}</div>`;
- if(!ph.length&&!rd.miles.length)h+=`<div class="rm-line"><button class="smallbtn primary" data-act="myplan">내 임용 로드맵 적용 (2028-11)</button></div>`;
- // 접힌 영역: 과목별 체크
- h+=`<details class="rm-det" data-dk="sb"${rmOpen.has("sb")?" open":""}><summary>과목별 1·2회독 체크</summary>`;
- S.subs.forEach(({sb,chs,n:dn,max})=>{h+=`<div class="rm-sbh"><span>${sb.icon} ${esc(sb.name)}</span><em>${max?`${dn}/${max}`:"챕터 없음"}</em></div>`+chs.map(c=>{const d=rd.done[c.id]||{};return`<div class="rm-ch"><span>${esc(chText(c))}</span><span class="rm-ck">${[1,2].map(k=>`<label title="${d[k]||""}"><input type="checkbox" data-ck="${esc(c.id)}" data-k="${k}"${d[k]?" checked":""}> ${k}회독</label>`).join("")}</span></div>`}).join("")});
- h+=`</details>`;
- // 접힌 영역: 단계·마일스톤 편집
- h+=`<details class="rm-det" data-dk="ed"${rmOpen.has("ed")?" open":""}><summary>단계 · 마일스톤 편집</summary><div class="rm-btns"><button class="smallbtn xs" data-act="addph">+ 단계</button><button class="smallbtn xs" data-act="addms">+ 마일스톤</button><button class="smallbtn xs" data-act="myplan">내 임용 로드맵으로 초기화</button></div>`;
- h+=rd.phases.map(p=>`<div class="rm-ph" data-id="${esc(p.id)}"><input data-ph="name" value="${esc(p.name)}" aria-label="단계 이름"><select data-ph="pass" aria-label="진도 연결"><option value="0"${!p.pass?" selected":""}>연결 없음</option><option value="1"${p.pass===1?" selected":""}>1회독</option><option value="2"${p.pass===2?" selected":""}>2회독</option></select><input type="date" data-ph="start" value="${esc(p.start)}" aria-label="시작일"><span>~</span><input type="date" data-ph="end" value="${esc(p.end)}" aria-label="종료일"><button class="td-x" data-act="delph" aria-label="삭제">✕</button></div>`).join("");
- h+=rd.miles.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(m=>msRow(m,true)).join("");
- h+=`</details></div>`;
- v.innerHTML=h;
-}
-{const rv=$("roadView");
- rv.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.dk)d.open?rmOpen.add(d.dataset.dk):rmOpen.delete(d.dataset.dk)},true);
- rv.addEventListener("click",e=>{
-  const b=e.target.closest("[data-act]");if(!b)return;const rd=rmGet(),a=b.dataset.act,id=b.closest("[data-id]")?.dataset.id;
-  if(a==="exam")return $("examBtn").click();
-  if(a==="myplan"){
-   if((rd.phases.length||rd.miles.length)&&!confirm("지금 단계와 마일스톤을 지우고 내 임용 로드맵으로 바꿀까요?"))return;
-   const pl=rmMyPlan();rd.phases=pl.phases;rd.miles=pl.miles;
-   if(ST.exam!==RM_MY_EXAM){ST.exam=RM_MY_EXAM;cloud(()=>setDoc(sDoc(),{exam:RM_MY_EXAM},{merge:true}));updateTop()}
-  }
-  else if(a==="addph"){const last=rd.phases.slice().sort((x,y)=>x.end.localeCompare(y.end)).pop(),st=last?addDays(last.end,1):today();rd.phases.push({id:newId(),name:"새 단계",pass:0,start:st,end:addDays(st,29)})}
-  else if(a==="delph")rd.phases=rd.phases.filter(p=>p.id!==id);
-  else if(a==="addms")rd.miles.push({id:newId(),date:addDays(today(),30),name:"새 마일스톤",done:false});
-  else if(a==="delms")rd.miles=rd.miles.filter(m=>m.id!==id);
-  else return;
-  saveRoad();renderRoad();
- });
- rv.addEventListener("change",e=>{
-  const el=e.target,rd=rmGet(),row=el.closest("[data-id]");
-  if(el.dataset.ms){const m=rd.miles.find(x=>x.id===row.dataset.id);if(!m)return;const f=el.dataset.ms;
-   if(f==="done")m.done=el.checked;else if(f==="date"){if(!el.value)return renderRoad();m.date=el.value}else m.name=el.value.trim()||"마일스톤"}
-  else if(el.dataset.ph){const p=rd.phases.find(x=>x.id===row.dataset.id);if(!p)return;const f=el.dataset.ph;
-   if(f==="name")p.name=el.value.trim()||"단계";else if(f==="pass")p.pass=+el.value;
-   else{if(!el.value)return renderRoad();const old=p[f];p[f]=el.value;if(p.start>p.end){p[f]=old;toast("시작일이 종료일보다 늦을 수 없어요")}}}
-  else if(el.dataset.ck){const cid=el.dataset.ck,k=el.dataset.k,d=rd.done[cid]=rd.done[cid]||{};if(el.checked)d[k]=today();else delete d[k];if(!d[1]&&!d[2])delete rd.done[cid]}
-  else return;
-  saveRoad();renderRoad();
- });
-}
 // ---- 내비 / 설정 ----
 function setNav(id,bank){
  document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));$(id).classList.add("active");
  $("homeView").style.display=id==="homeNav"?"block":"none";
  $("studyView").style.display=id==="studyNav"?"block":"none";
  $("notesView").style.display=id==="notesNav"?"block":"none";
- $("roadView").style.display=id==="roadNav"?"block":"none";
  $("bankPanel").classList.toggle("active",!!bank);
- $("pageTitle").textContent={homeNav:"오늘",studyNav:"과목 · 문제",roadNav:"장기 로드맵",notesNav:"정리 노트",bankNav:"문제 관리"}[id]||"백지복습 노트";
+ $("pageTitle").textContent={homeNav:"오늘",studyNav:"과목 · 문제",notesNav:"정리 노트",bankNav:"문제 관리"}[id]||"백지복습 노트";
  if(bank){$("bankSearch").value="";if(!editId){$("mSubj").value=sel;fillCh()}renderBankList()}
 }
 $("rvStart").onclick=()=>$("reviewNav").click();
 $("rvWeak").onclick=()=>$("wrongNav").click();
 $("homeNav").onclick=()=>setNav("homeNav",false);
 $("studyNav").onclick=()=>setNav("studyNav",false);
-$("roadNav").onclick=()=>{setNav("roadNav",false);renderRoad()};
 $("notesNav").onclick=()=>{setNav("notesNav",false);ntView("ntList");renderNotes()};
 $("reviewNav").onclick=()=>{const[a,b]=todayParts(),l=shuffle([...a,...b]);l.length?startLesson(l,0):alert("오늘 예정된 복습 문제가 없습니다.")};
 $("wrongNav").onclick=()=>{const a=weakQs();a.length?startLesson(shuffle(a),0):alert("취약 문제가 없습니다.")};
@@ -3130,7 +3027,7 @@ $("examBtn").onclick=()=>{
  const v=prompt("시험 날짜를 입력하세요 (예: 2027-01-10)\n비우면 삭제됩니다.",ST.exam||"");
  if(v===null)return;const t=v.trim();
  if(t&&(!/^\d{4}-\d{2}-\d{2}$/.test(t)||isNaN(new Date(t+"T00:00:00"))))return alert("YYYY-MM-DD 형식으로 입력해 주세요.");
- ST.exam=t;cloud(()=>setDoc(sDoc(),{exam:t},{merge:true}));updateTop();if($("roadNav").classList.contains("active"))renderRoad();
+ ST.exam=t;cloud(()=>setDoc(sDoc(),{exam:t},{merge:true}));updateTop();
 };
 
 // ---- 로그인 (접근 번호 = Firestore 경로 vaults/{번호}) ----
