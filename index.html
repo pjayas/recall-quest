@@ -2080,8 +2080,8 @@ function renderStudy(force){
  const vals=days.map(d=>SH[d]||0),sum=vals.reduce((a,b)=>a+b,0),mx=Math.max(240,...vals),wk=["일","월","화","수","목","금","토"];
  $("stWeek").innerHTML=days.map((d,i)=>`<div class="st-col${d===tdDay?" cur":""}" title="${d}: ${fmtMin(vals[i])}"><div class="st-val">${vals[i]?(vals[i]/60).toFixed(1).replace(/\.0$/,"")+"h":""}</div><div class="st-bar">${vals[i]?`<i style="height:${vals[i]/mx*100}%"></i>`:""}</div><small>${wk[new Date(d+"T00:00:00").getDay()]}</small></div>`).join("");
  {const wset=new Set(days),dropW=DR.filter(x=>wset.has(x.droppedAt)),failW=dropW.filter(x=>x.dropKind==="fail").length,giveW=dropW.length-failW,failAll=DR.filter(x=>x.dropKind==="fail").length,doneW=T.filter(x=>x.done&&wset.has(x.date)).length,dEl=$("stDrop"),wasOpen=dEl.querySelector("details")?.open;
-  const rows=DR.slice().sort((a,b)=>(b.droppedAt||"").localeCompare(a.droppedAt||"")).slice(0,30).map(x=>`<div class="drop-row"><span class="drop-d">${shortD(x.droppedAt||x.date)} ${x.dropKind==="fail"?"💪":"🏳"}</span><span class="drop-t">${esc(x.text)}</span><button class="smallbtn xs" data-restore="${esc(x.id)}">되살리기</button></div>`).join("");
-  dEl.innerHTML=`<div class="drop-sum"><span>최근 7일 <b>완료 ${doneW}</b> · <b class="drop-n">💪 ${failW}</b> · <b class="drop-n">🏳 ${giveW}</b></span><span>누적 💪 <b>${failAll}</b> · 🏳 <b>${DR.length-failAll}</b></span></div>`+(DR.length?`<details${wasOpen?" open":""}><summary>지나간 일 보기</summary>${rows}</details>`:"");
+  const rows=DR.slice().sort((a,b)=>(b.droppedAt||"").localeCompare(a.droppedAt||"")).slice(0,30).map(x=>`<div class="drop-row"><span class="drop-d">${shortD(x.droppedAt||x.date)} ${x.dropKind==="fail"?"💪":"🔥"}</span><span class="drop-t">${esc(x.text)}</span><button class="smallbtn xs" data-restore="${esc(x.id)}">되살리기</button></div>`).join("");
+  dEl.innerHTML=`<div class="drop-sum"><span>최근 7일 <b>완료 ${doneW}</b> · <b class="drop-n">💪 ${failW}</b> · <b class="drop-n">🔥 ${giveW}</b></span><span>누적 💪 <b>${failAll}</b> · 🔥 <b>${DR.length-failAll}</b></span></div>`+(DR.length?`<details${wasOpen?" open":""}><summary>지나간 일 보기</summary>${rows}</details>`:"");
   dEl.querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>restoreDropped(b.dataset.restore));}
  $("stSum").textContent=`최근 7일 합계 ${fmtMin(sum)} · 하루 평균 ${fmtMin(sum/7)}`;
  $("swSum").innerHTML=`<span><em>공부</em><b>${fmtMin(SH[tdDay]||0)}</b></span><span class="r"><em>휴식</em><b>${fmtMin(BH[tdDay]||0)}</b></span>`;
@@ -2362,7 +2362,6 @@ const isSunday=()=>new Date().getDay()===0;
 function lateDrop(x,kind){
  if(kind!=="fail"&&!isSunday())kind="fail";
  T=T.filter(y=>y.id!==x.id);DR.push({...x,droppedAt:today(),dropKind:kind==="giveup"?"giveup":"fail"});saveT();renderTodo();
- toast(kind==="giveup"?"내려놓았어요. 목록이 한결 가벼워졌어요":"오늘은 여기까지, 괜찮아요. 더 작게 쪼개서 다시 해봐요","되돌리기",()=>{DR=DR.filter(y=>y.id!==x.id);T.push(x);saveT();renderTodo()});
 }
 function restoreDropped(id){
  const d=DR.find(y=>y.id===id);if(!d)return;
@@ -2543,7 +2542,7 @@ function makeTodoRow(x){
  };
  const mkDrop=(label,kind,title)=>{const b=document.createElement("button");b.className="td-x td-txt";b.textContent=label;b.title=title;b.setAttribute("aria-label",title);b.onclick=()=>lateDrop(x,kind);return b};
  if(x.done)acts.append(ed,del);
- else if(isSunday())acts.append(ed,nx,mkDrop("💪","fail","오늘은 못 했어도 괜찮아요, 힘내요"),mkDrop("🏳","giveup","내려놓기 (일요일만)"),del);
+ else if(isSunday())acts.append(ed,nx,mkDrop("💪","fail","오늘은 못 했어도 괜찮아요, 힘내요"),mkDrop("🔥","giveup","내려놓기 (일요일만)"),del);
  else acts.append(ed,nx,mkDrop("💪","fail","오늘은 못 했어도 괜찮아요, 힘내요"),del);
 
  r.append(c,body,acts);
@@ -2583,13 +2582,13 @@ function renderTodo(){
    sub.textContent=`${shortD(x.date)}부터 밀림`+(pc>=2?` · ${pc}번 미뤘어요, 더 작게 쪼개보세요`:"");
    t.appendChild(sub);
    const bt=document.createElement("div");bt.className="late-acts";
-   const mk=(label,cls,fn)=>{const b=document.createElement("button");b.className="smallbtn xs "+cls;b.textContent=label;if(label==="💪")b.title="오늘은 못 했어도 괜찮아요, 힘내요";if(label==="🏳")b.title="내려놓기 (일요일만)";b.onclick=fn;return b};
+   const mk=(label,cls,fn)=>{const b=document.createElement("button");b.className="smallbtn xs "+cls;b.textContent=label;if(label==="💪")b.title="오늘은 못 했어도 괜찮아요, 힘내요";if(label==="🔥")b.title="내려놓기 (일요일만)";b.onclick=fn;return b};
    bt.append(
     mk("오늘","",()=>lateMove(x,today(),"오늘로 옮겼어요")),
     mk("일요일로","late-sun",()=>lateMove(x,nextSunday(),`일요일(${shortD(nextSunday())})로 옮겼어요`,true)),
     mk("💪","late-drop",()=>lateDrop(x,"fail"))
    );
-   if(isSunday())bt.append(mk("🏳","late-drop",()=>lateDrop(x,"giveup")));
+   if(isSunday())bt.append(mk("🔥","late-drop",()=>lateDrop(x,"giveup")));
    it.append(t,bt);list.appendChild(it);
   });
   lb.appendChild(list);
