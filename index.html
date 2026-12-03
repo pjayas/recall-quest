@@ -398,7 +398,7 @@ a.smallbtn{text-decoration:none;display:inline-block}
 .st-col.cur .st-bar i{background:var(--green)}
 .st-col small{font-size:11px;color:var(--muted)}
 .st-col.cur small{color:var(--ink);font-weight:700}
-.st-manual{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.st-manual{margin-top:10px}
 .st-manual summary{cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:500}
 .st-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--ink-2)}
 .st-row input{width:64px;border:1px solid var(--line-strong);border-radius:8px;padding:6px 8px;font:inherit;font-size:14.5px;background:var(--input);color:var(--ink);text-align:center}
@@ -448,7 +448,7 @@ a.smallbtn{text-decoration:none;display:inline-block}
 .late-acts{display:flex;gap:4px;flex-shrink:0}
 .late-acts .late-drop{color:var(--muted)}
 
-.st-drop{margin:10px 0 2px;font-size:12.5px;color:var(--muted)}
+.st-drop{margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .st-drop .drop-sum{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .st-drop b{color:var(--ink-2);font-weight:600}
 .st-drop .drop-n{color:var(--ochre)}
@@ -1110,11 +1110,11 @@ details.box-card summary{cursor:pointer}
 <div class="sw-sum" id="swSum"></div>
 </div>
 <div class="st-week" id="stWeek"></div>
-<div class="st-drop" id="stDrop"></div>
 <div class="st-quick"><button class="smallbtn xs" data-st="10">+10분</button><button class="smallbtn xs" data-st="30">+30분</button><button class="smallbtn xs" data-st="60">+1시간</button><button class="smallbtn xs" data-st="-10">-10분</button><button class="smallbtn danger xs" id="stReset">초기화</button></div>
 <details class="st-manual"><summary>직접 입력</summary>
 <div class="st-row"><input id="stH" type="number" min="0" max="24" inputmode="numeric" placeholder="0" aria-label="시간"><span>시간</span><input id="stM" type="number" min="0" max="59" inputmode="numeric" placeholder="0" aria-label="분"><span>분</span><button class="smallbtn primary xs" id="stSave">저장</button><span class="st-note">휴대폰·잡담·멍때림을 뺀 집중 시간만 적으세요.</span></div>
 </details>
+<div class="st-drop" id="stDrop"></div>
 </div>
 </div>
 <div id="notesView" style="display:none">
