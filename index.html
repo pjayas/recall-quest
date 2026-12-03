@@ -411,6 +411,14 @@ a.smallbtn{text-decoration:none;display:inline-block}
 .td-x.td-txt{font-size:12px;white-space:nowrap}
 .td-fail{margin:12px 0 4px;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:10px;font-size:12.5px;color:var(--muted)}
 .td-fail h4{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.td-fail h4 b{display:inline-block}
+.td-fail.pop{animation:tdFailPop .6s ease-out}
+.td-fail h4 b.bump{animation:tdFailBump .6s ease-out}
+.td-fail-row.new{animation:tdFailIn .5s ease-out;border-radius:6px}
+@keyframes tdFailPop{0%{transform:scale(.9);opacity:.4;background:var(--soft)}50%{transform:scale(1.05);opacity:1}100%{transform:scale(1);background:var(--paper)}}
+@keyframes tdFailBump{0%{transform:scale(1)}40%{transform:scale(1.7);color:var(--ochre)}100%{transform:scale(1)}}
+@keyframes tdFailIn{0%{opacity:0;transform:translateX(16px);background:var(--soft)}100%{opacity:1;transform:none;background:transparent}}
+@media(prefers-reduced-motion:reduce){.td-fail.pop,.td-fail h4 b.bump,.td-fail-row.new{animation:none}}
 .td-fail-row{display:flex;align-items:center;gap:6px;padding:3px 0}
 .td-fail-row span{flex:1;min-width:0;word-break:break-word;color:var(--ink)}
 @media(min-width:1560px){.td-fail{position:fixed;top:96px;left:calc(50% + 580px + 14px);width:190px;margin:0;background:var(--paper);box-shadow:var(--shadow)}}
@@ -2367,7 +2375,7 @@ function lateMove(x,nd,msg,isSun){
 const isSunday=()=>new Date().getDay()===0;
 function lateDrop(x,kind){
  if(kind!=="fail"&&!isSunday())kind="fail";
- T=T.filter(y=>y.id!==x.id);DR.push({...x,droppedAt:today(),dropKind:kind==="giveup"?"giveup":"fail"});saveT();renderTodo();
+ T=T.filter(y=>y.id!==x.id);DR.push({...x,droppedAt:today(),dropKind:kind==="giveup"?"giveup":"fail"});dropAnim={id:x.id,kind:kind==="giveup"?"giveup":"fail"};saveT();renderTodo();
 }
 function restoreDropped(id){
  const d=DR.find(y=>y.id===id);if(!d)return;
@@ -2555,16 +2563,24 @@ function makeTodoRow(x){
  return r;
 }
 
+let dropAnim=null;
 function renderFail(){
- const el=$("tdFail"),d=tdDay||today(),l=DR.filter(x=>x.dropKind==="fail"&&x.droppedAt===d);
- el.classList.toggle("hide",!l.length);el.innerHTML="";if(!l.length)return;
- const h=document.createElement("h4");h.textContent=`💪 ${d===today()?"오늘":"이날"} 못 한 일 ${l.length}`;el.appendChild(h);
+ const el=$("tdFail"),d=tdDay||today(),l=DR.filter(x=>x.droppedAt===d);
+ const anim=dropAnim;dropAnim=null;
+ el.classList.remove("pop");el.classList.toggle("hide",!l.length);el.innerHTML="";if(!l.length)return;
+ const fails=l.filter(x=>x.dropKind==="fail").length,gives=l.length-fails;
+ const h=document.createElement("h4");
+ const mkN=(ic,n,kind)=>{const w=document.createElement("span");w.append(ic+" ");const b=document.createElement("b");b.textContent=n;if(anim&&anim.kind===kind)b.className="bump";w.appendChild(b);return w};
+ h.append(d===today()?"오늘 ":"이날 ",mkN("💪",fails,"fail"));
+ if(gives){h.append(" · ");h.appendChild(mkN("🔥",gives,"giveup"))}
+ el.appendChild(h);
  l.forEach(x=>{
-  const r=document.createElement("div");r.className="td-fail-row";
-  const t=document.createElement("span");t.textContent=x.text;
+  const r=document.createElement("div");r.className="td-fail-row"+(anim&&anim.id===x.id?" new":"");
+  const t=document.createElement("span");t.textContent=(x.dropKind==="fail"?"💪 ":"🔥 ")+x.text;
   const b=document.createElement("button");b.className="smallbtn xs";b.textContent="되살리기";b.onclick=()=>restoreDropped(x.id);
   r.append(t,b);el.appendChild(r);
  });
+ if(anim){void el.offsetWidth;el.classList.add("pop")}
 }
 function renderTodo(){
  if(!tdDay)tdDay=today();
