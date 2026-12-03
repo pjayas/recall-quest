@@ -408,6 +408,7 @@ a.smallbtn{text-decoration:none;display:inline-block}
 .td-acts{display:flex;align-items:center;gap:2px;flex-shrink:0}
 .td-x{border:0;background:none;color:var(--muted);font-size:14px;padding:4px 7px;opacity:.6}
 .td-x:hover{opacity:1;color:var(--red)}
+.td-x.td-txt{font-size:12px;white-space:nowrap}
 .td-edit{background:var(--hover);border-radius:8px;padding:10px;border:1px solid var(--line-strong)!important;margin:4px 0}
 .td-e-in,.td-e-sm{border:1px solid var(--line-strong);border-radius:7px;padding:6px 10px;font:inherit;font-size:13.5px;background:var(--input);color:var(--ink)}
 .td-e-in{width:100%}
@@ -2078,9 +2079,9 @@ function renderStudy(force){
  const days=[];for(let i=6;i>=0;i--)days.push(addDays(tdDay,-i));
  const vals=days.map(d=>SH[d]||0),sum=vals.reduce((a,b)=>a+b,0),mx=Math.max(240,...vals),wk=["일","월","화","수","목","금","토"];
  $("stWeek").innerHTML=days.map((d,i)=>`<div class="st-col${d===tdDay?" cur":""}" title="${d}: ${fmtMin(vals[i])}"><div class="st-val">${vals[i]?(vals[i]/60).toFixed(1).replace(/\.0$/,"")+"h":""}</div><div class="st-bar">${vals[i]?`<i style="height:${vals[i]/mx*100}%"></i>`:""}</div><small>${wk[new Date(d+"T00:00:00").getDay()]}</small></div>`).join("");
- {const wset=new Set(days),dropW=DR.filter(x=>wset.has(x.droppedAt)),doneW=T.filter(x=>x.done&&wset.has(x.date)).length,dEl=$("stDrop"),wasOpen=dEl.querySelector("details")?.open;
-  const rows=DR.slice().sort((a,b)=>(b.droppedAt||"").localeCompare(a.droppedAt||"")).slice(0,30).map(x=>`<div class="drop-row"><span class="drop-d">${shortD(x.droppedAt||x.date)}</span><span class="drop-t">${esc(x.text)}</span><button class="smallbtn xs" data-restore="${esc(x.id)}">되살리기</button></div>`).join("");
-  dEl.innerHTML=`<div class="drop-sum"><span>최근 7일 <b>완료 ${doneW}</b> · <b class="drop-n">포기 ${dropW.length}</b></span><span>누적 포기 <b>${DR.length}개</b></span></div>`+(DR.length?`<details${wasOpen?" open":""}><summary>포기한 일 보기</summary>${rows}</details>`:"");
+ {const wset=new Set(days),dropW=DR.filter(x=>wset.has(x.droppedAt)),failW=dropW.filter(x=>x.dropKind==="fail").length,giveW=dropW.length-failW,failAll=DR.filter(x=>x.dropKind==="fail").length,doneW=T.filter(x=>x.done&&wset.has(x.date)).length,dEl=$("stDrop"),wasOpen=dEl.querySelector("details")?.open;
+  const rows=DR.slice().sort((a,b)=>(b.droppedAt||"").localeCompare(a.droppedAt||"")).slice(0,30).map(x=>`<div class="drop-row"><span class="drop-d">${shortD(x.droppedAt||x.date)} ${x.dropKind==="fail"?"실패":"포기"}</span><span class="drop-t">${esc(x.text)}</span><button class="smallbtn xs" data-restore="${esc(x.id)}">되살리기</button></div>`).join("");
+  dEl.innerHTML=`<div class="drop-sum"><span>최근 7일 <b>완료 ${doneW}</b> · <b class="drop-n">실패 ${failW}</b> · <b class="drop-n">포기 ${giveW}</b></span><span>누적 실패 <b>${failAll}</b> · 포기 <b>${DR.length-failAll}</b></span></div>`+(DR.length?`<details${wasOpen?" open":""}><summary>실패·포기한 일 보기</summary>${rows}</details>`:"");
   dEl.querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>restoreDropped(b.dataset.restore));}
  $("stSum").textContent=`최근 7일 합계 ${fmtMin(sum)} · 하루 평균 ${fmtMin(sum/7)}`;
  $("swSum").innerHTML=`<span><em>공부</em><b>${fmtMin(SH[tdDay]||0)}</b></span><span class="r"><em>휴식</em><b>${fmtMin(BH[tdDay]||0)}</b></span>`;
@@ -2357,13 +2358,15 @@ function lateMove(x,nd,msg,isSun){
  moveTodo(x,nd);saveT();renderTodo();
  toast(msg,"되돌리기",()=>{x.date=prevDate;if(prevMoves)x.moves=prevMoves;else delete x.moves;saveT();renderTodo()});
 }
-function lateDrop(x){
- T=T.filter(y=>y.id!==x.id);DR.push({...x,droppedAt:today()});saveT();renderTodo();
- toast("포기로 기록했어요. 목록이 한결 가벼워졌어요","되돌리기",()=>{DR=DR.filter(y=>y.id!==x.id);T.push(x);saveT();renderTodo()});
+const isSunday=()=>new Date().getDay()===0;
+function lateDrop(x,kind){
+ if(kind!=="fail"&&!isSunday())kind="fail";
+ T=T.filter(y=>y.id!==x.id);DR.push({...x,droppedAt:today(),dropKind:kind==="giveup"?"giveup":"fail"});saveT();renderTodo();
+ toast(kind==="giveup"?"포기로 기록했어요. 목록이 한결 가벼워졌어요":"실패로 기록했어요. 더 작게 쪼개서 다시 해봐요","되돌리기",()=>{DR=DR.filter(y=>y.id!==x.id);T.push(x);saveT();renderTodo()});
 }
 function restoreDropped(id){
  const d=DR.find(y=>y.id===id);if(!d)return;
- const{droppedAt,...x}=d;DR=DR.filter(y=>y.id!==id);T.push(x);saveT();renderTodo();toast("포기했던 일을 되살렸어요");
+ const{droppedAt,dropKind,...x}=d;DR=DR.filter(y=>y.id!==id);T.push(x);saveT();renderTodo();toast("다시 할 일로 되살렸어요");
 }
 const MIT_MAX=3;
 const shortD=d=>d.slice(5).replace("-","/");
@@ -2538,7 +2541,10 @@ function makeTodoRow(x){
    saveT();renderTodo();
   });
  };
- acts.append(ed,nx,del);
+ const mkDrop=(label,kind,title)=>{const b=document.createElement("button");b.className="td-x td-txt";b.textContent=label;b.title=title;b.setAttribute("aria-label",title);b.onclick=()=>lateDrop(x,kind);return b};
+ if(x.done)acts.append(ed,nx,del);
+ else if(isSunday())acts.append(ed,nx,mkDrop("실패","fail","실패로 기록"),mkDrop("포기","giveup","포기로 기록 (일요일만)"),del);
+ else acts.append(ed,nx,mkDrop("실패","fail","실패로 기록"),del);
 
  r.append(c,body,acts);
  return r;
@@ -2581,8 +2587,9 @@ function renderTodo(){
    bt.append(
     mk("오늘","",()=>lateMove(x,today(),"오늘로 옮겼어요")),
     mk("일요일로","late-sun",()=>lateMove(x,nextSunday(),`일요일(${shortD(nextSunday())})로 옮겼어요`,true)),
-    mk("포기","late-drop",()=>lateDrop(x))
+    mk("실패","late-drop",()=>lateDrop(x,"fail"))
    );
+   if(isSunday())bt.append(mk("포기","late-drop",()=>lateDrop(x,"giveup")));
    it.append(t,bt);list.appendChild(it);
   });
   lb.appendChild(list);
