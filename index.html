@@ -1036,7 +1036,6 @@ details.box-card summary{cursor:pointer}
 <div class="nav-group">
 <button class="nav active" id="homeNav">오늘 · 할 일</button>
 <button class="nav" id="studyNav">과목 · 문제</button>
-<button class="nav" id="notesNav"><span>정리 노트</span><b id="noteCount">0</b></button>
 <button class="nav" id="reviewNav"><span>오늘의 백지복습</span><b id="reviewCount">0</b></button>
 <button class="nav" id="wrongNav"><span>취약 문제</span><b id="weakCount">0</b></button>
 <button class="nav" id="bankNav">문제 관리 / 추가</button>
@@ -1133,64 +1132,6 @@ details.box-card summary{cursor:pointer}
 <div class="st-row"><input id="stH" type="number" min="0" max="24" inputmode="numeric" placeholder="0" aria-label="시간"><span>시간</span><input id="stM" type="number" min="0" max="59" inputmode="numeric" placeholder="0" aria-label="분"><span>분</span><button class="smallbtn primary xs" id="stSave">저장</button><span class="st-note">휴대폰·잡담·멍때림을 뺀 집중 시간만 적으세요.</span></div>
 </details>
 <div class="st-drop" id="stDrop"></div>
-</div>
-</div>
-<div id="notesView" style="display:none">
-<div id="ntList">
-<div class="nt-bar"><div class="nt-chips" id="ntChips"></div><div class="actionrow"><button class="smallbtn primary" id="ntNewPdf">+ PDF 올리기</button><button class="smallbtn" id="ntNew">+ 텍스트 노트</button></div></div>
-<input class="nt-search" id="ntSearch" placeholder="노트 제목·내용 검색" aria-label="노트 검색">
-<div id="ntWarn" class="warn" style="display:none"></div>
-<div id="ntCards"></div>
-</div>
-<div id="ntRead" class="hide">
-<div class="actionrow" style="margin-bottom:12px"><button class="smallbtn" id="ntBack">← 목록</button><span style="flex:1"></span><button class="smallbtn" id="ntEditBtn">수정</button><button class="smallbtn danger" id="ntDel">삭제</button></div>
-<div class="nt-read">
-<div class="nt-meta" id="ntRMeta"></div>
-<h2 id="ntRTitle" style="margin:0 0 16px;font-size:22px;line-height:1.4;letter-spacing:-.01em"></h2>
-<div class="actionrow hide" id="ntPdfBar" style="margin-bottom:14px;align-items:center"><a class="smallbtn" id="ntPdfOpen" target="_blank" rel="noopener">새 탭에서 열기</a><a class="smallbtn" id="ntPdfDl">다운로드</a><span class="subtle" id="ntPdfInfo" style="margin:0 0 0 auto"></span></div>
-<details class="nt-toc hide" id="ntToc"><summary></summary><div id="ntTocList"></div></details>
-<div class="nt-body" id="ntBodyView"></div>
-</div>
-</div>
-<div id="ntForm" class="hide todo">
-<div class="field"><label for="ntSubj">과목</label><select id="ntSubj"></select></div>
-<div class="field"><label for="ntTitle">제목 (비우면 자동: 첫 제목 또는 파일 이름)</label><input id="ntTitle" placeholder="예: 운영체제 – 메모리 관리 전략"></div>
-<div class="field hide" id="ntFileF"><label for="ntFile">PDF 파일 (최대 15MB)</label><input type="file" id="ntFile" accept="application/pdf,.pdf"></div>
-<div class="field" id="ntTextF">
-<div class="ed-top"><label for="ntText">내용</label><div class="ed-views" id="edViews"><button type="button" data-v="write">쓰기</button><button type="button" data-v="split">나란히</button><button type="button" data-v="prev">미리보기</button></div></div>
-<div>
-<div class="ed-bar" id="edBar" role="toolbar" aria-label="글 서식">
-<select data-sel="head" aria-label="제목 스타일"><option value="">제목</option><option value="0">본문</option><option value="1">제목 1</option><option value="2">제목 2</option><option value="3">제목 3</option></select>
-<select data-sel="size" aria-label="글자 크기"><option value="">크기</option><option value="s">작게</option><option value="m">보통</option><option value="l">크게</option><option value="xl">아주 크게</option></select>
-<select data-sel="color" aria-label="글자색"><option value="">글자색</option><option value="none">기본</option><option value="red">빨강</option><option value="blue">파랑</option><option value="green">초록</option><option value="ochre">황토</option><option value="gray">회색</option></select>
-<span class="ed-sep"></span>
-<button type="button" data-act="bold" title="굵게 (Ctrl+B)" aria-label="굵게"><b>B</b></button>
-<button type="button" data-act="italic" title="기울임 (Ctrl+I)" aria-label="기울임"><i>I</i></button>
-<button type="button" data-act="underline" title="밑줄 (Ctrl+U)" aria-label="밑줄"><u>U</u></button>
-<button type="button" data-act="strike" title="취소선" aria-label="취소선"><s>S</s></button>
-<button type="button" data-act="mark" title="형광펜" aria-label="형광펜"><span class="ed-hl">형</span></button>
-<span class="ed-sep"></span>
-<button type="button" data-act="left" title="왼쪽 정렬" aria-label="왼쪽 정렬"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 6.5h8M2 9.5h12M2 12.5h8"/></svg></button>
-<button type="button" data-act="center" title="가운데 정렬" aria-label="가운데 정렬"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M4 6.5h8M2 9.5h12M4 12.5h8"/></svg></button>
-<button type="button" data-act="right" title="오른쪽 정렬" aria-label="오른쪽 정렬"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M6 6.5h8M2 9.5h12M6 12.5h8"/></svg></button>
-<span class="ed-sep"></span>
-<button type="button" data-act="ol" title="번호 목록" aria-label="번호 목록">1.</button>
-<button type="button" data-act="ul" title="글머리 목록" aria-label="글머리 목록">•</button>
-<button type="button" data-act="check" title="체크리스트" aria-label="체크리스트"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 8.2l1.8 1.8 3.4-3.8"/></svg></button>
-<button type="button" data-act="outdent" title="내어쓰기 (Shift+Tab)" aria-label="내어쓰기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M7 6.5h7M7 9.5h7M2 12.5h12M5 6l-3 2 3 2"/></svg></button>
-<button type="button" data-act="indent" title="들여쓰기 (Tab)" aria-label="들여쓰기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M7 6.5h7M7 9.5h7M2 12.5h12M2 6l3 2-3 2"/></svg></button>
-<span class="ed-sep"></span>
-<button type="button" data-act="quote" title="인용">인용</button>
-<button type="button" data-act="hr" title="구분선 넣기">구분선</button>
-<button type="button" data-act="table" title="표 넣기">표</button>
-<button type="button" data-act="code" title="코드">&lt;/&gt;</button>
-<button type="button" data-act="math" title="수식">∑</button>
-</div>
-<div class="ed-panes" id="edPanes" data-v="split"><textarea id="ntText" placeholder="내용을 쓰거나 AI가 정리해 준 설명을 붙여넣으세요. 위 도구로 글자 크기, 정렬, 번호, 구분선을 넣을 수 있어요."></textarea><div class="nt-body ed-prev" id="ntPrevBox"></div></div>
-</div>
-<div class="ed-help">Enter로 번호·글머리가 이어지고, 목록에서 Tab으로 들여쓰기, Ctrl+B 굵게, Ctrl+S 저장. 크기를 고르면 선택한 글자(선택이 없으면 현재 줄)에 적용돼요.</div>
-</div>
-<div class="actionrow"><button class="smallbtn primary" id="ntSave">저장</button><button class="smallbtn" id="ntCancel">취소</button></div>
 </div>
 </div>
 <div id="studyView" style="display:none">
@@ -1370,7 +1311,7 @@ $("themeBtn").onclick=()=>{
 syncTheme();
 
 let Q=[],R={},H={},CHAP={},uid=null,ready=false;
-let T=[],DR=[],tdDay=null,ST={},tdType="mit",SH={},BH={},SS={},GOAL=240,D=[],N=[],notesOk=true;
+let T=[],DR=[],tdDay=null,ST={},tdType="mit",SH={},BH={},SS={},GOAL=240,D=[];
 let sel=subjects[0].name,flt="all",dflt="all",queue=[],qi=0,cur=null,editId=null,locked=false,again=new Set(),retryList=[],retryRound=false,t0=0,tick=null;
 let hintLv=0,confLv=null;
 
@@ -1861,16 +1802,14 @@ function setNav(id,bank){
  document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));$(id).classList.add("active");
  $("homeView").style.display=id==="homeNav"?"block":"none";
  $("studyView").style.display=id==="studyNav"?"block":"none";
- $("notesView").style.display=id==="notesNav"?"block":"none";
  $("bankPanel").classList.toggle("active",!!bank);
- $("pageTitle").textContent={homeNav:"오늘",studyNav:"과목 · 문제",notesNav:"정리 노트",bankNav:"문제 관리"}[id]||"백지복습 노트";
+ $("pageTitle").textContent={homeNav:"오늘",studyNav:"과목 · 문제",bankNav:"문제 관리"}[id]||"백지복습 노트";
  if(bank){$("bankSearch").value="";if(!editId){$("mSubj").value=sel;fillCh()}renderBankList()}
 }
 $("rvStart").onclick=()=>$("reviewNav").click();
 $("rvWeak").onclick=()=>$("wrongNav").click();
 $("homeNav").onclick=()=>setNav("homeNav",false);
 $("studyNav").onclick=()=>setNav("studyNav",false);
-$("notesNav").onclick=()=>{setNav("notesNav",false);ntView("ntList");renderNotes()};
 $("reviewNav").onclick=()=>{const[a,b]=todayParts(),l=shuffle([...a,...b]);l.length?startLesson(l,0):alert("오늘 예정된 복습 문제가 없습니다.")};
 $("wrongNav").onclick=()=>{const a=weakQs();a.length?startLesson(shuffle(a),0):alert("취약 문제가 없습니다.")};
 $("bankNav").onclick=()=>setNav("bankNav",true);
@@ -2043,9 +1982,8 @@ $("wipeBtn").onclick=()=>{
 
 // ---- 백업 / 복원 ----
 $("exportBtn").onclick=()=>{
- const blob=new Blob([JSON.stringify({version:5,questions:Q,records:R,history:H,study:SH,rest:BH,sessions:SS,chapters:CHAP,dump:D,todos:T,exam:ST.exam||"",dd:ddList(),notes:N.filter(n=>n.type!=="pdf")},null,1)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({version:5,questions:Q,records:R,history:H,study:SH,rest:BH,sessions:SS,chapters:CHAP,dump:D,todos:T,exam:ST.exam||"",dd:ddList()},null,1)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`recall-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href);
- if(N.some(n=>n.type==="pdf"))toast("PDF 노트는 백업 파일에 포함되지 않아요. 원본 PDF는 따로 보관해 두세요.");
 };
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{
@@ -2079,7 +2017,6 @@ $("importFile").onchange=async e=>{
   if(tChanged)items.push([tDoc(),{items:T,dropped:DR}]);
   if(j.exam&&!ST.exam){ST.exam=j.exam;items.push([sDoc(),{...ST}])}
   if(Array.isArray(j.dd)){const dl=ddList();let c=false;j.dd.forEach(x=>{if(x&&x.name&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&!dl.some(y=>y.name===x.name&&y.date===x.date)){dl.push({id:newId(),name:String(x.name).slice(0,20),date:x.date});c=true}});if(c)items.push([sDoc(),{dd:ST.dd}])}
-  (Array.isArray(j.notes)?j.notes:[]).forEach(x=>{if(!x||!x.body||N.some(y=>y.subject===x.subject&&y.title===x.title))return;const nid=x.id&&!N.some(y=>y.id===String(x.id))?String(x.id):newId(),n={id:nid,subject:x.subject||"기타",title:String(x.title||"제목 없음"),body:String(x.body),created:x.created||today(),updated:x.updated||x.created||today()};N.push(n);items.push([nDoc(nid),n])});
   refresh();await cloud(()=>batchSet(items));alert(`${n}개 문제를 가져왔습니다.`);
  }catch(err){alert("파일을 읽을 수 없습니다: "+err.message)}
 };
@@ -2700,354 +2637,6 @@ $("tdPrev").onclick=()=>{tdDay=addDays(tdDay||today(),-1);renderTodo()};
 $("tdNext").onclick=()=>{tdDay=addDays(tdDay||today(),1);renderTodo()};
 $("tdToday").onclick=()=>{tdDay=today();renderTodo()};
 
-// ---- 정리 노트 ----
-const nCol=()=>collection(fs,"vaults",uid,"notes"),nDoc=id=>doc(fs,"vaults",uid,"notes",id);
-const NT_SUBJ=[...subjects.map(x=>x.name),"기타"];
-let ntSel="all",ntEditId=null,ntCurId=null;
-$("ntSubj").innerHTML=NT_SUBJ.map(n=>`<option>${n}</option>`).join("");
-const ntColor=n=>(subjects.find(x=>x.name===n)||{color:"#7a766d"}).color;
-const ntPlain=t=>t.replace(/<[^>]+>/g," ").replace(/^\s*:::.*$/gm," ").replace(/==/g," ").replace(/&emsp;/g," ").replace(/[#>*_`|\\$\[\]()-]/g," ").replace(/\s+/g," ").trim();
-function ntView(v){["ntList","ntRead","ntForm"].forEach(i=>$(i).classList.toggle("hide",i!==v));if(v!=="ntRead")pdfCleanup();window.scrollTo(0,0)}
-function renderNotes(){
- $("noteCount").textContent=N.length;
- $("ntWarn").style.display=notesOk?"none":"block";
- $("ntWarn").textContent="노트 저장소에 접근하지 못했어요. Firestore 보안 규칙에서 notes 컬렉션을 허용해 주세요.";
- const chips=$("ntChips");chips.innerHTML="";
- [["all","전체",N.length],...NT_SUBJ.map(n=>[n,n,N.filter(x=>x.subject===n).length])].forEach(([v,l,c])=>{
-  if(v!=="all"&&!c&&ntSel!==v)return;
-  const b=document.createElement("button");b.className="nt-chip"+(ntSel===v?" on":"");b.textContent=`${l} ${c}`;
-  b.onclick=()=>{ntSel=v;renderNotes()};chips.appendChild(b);
- });
- const k=$("ntSearch").value.trim().toLowerCase();
- const list=N.filter(n=>(ntSel==="all"||n.subject===ntSel)&&(!k||(n.title+" "+n.body).toLowerCase().includes(k))).sort((a,b)=>(b.updated||"").localeCompare(a.updated||"")||(b.created||"").localeCompare(a.created||""));
- const box=$("ntCards");box.innerHTML="";
- if(!list.length){box.innerHTML=`<div class="emptylesson">${N.length?"조건에 맞는 노트가 없습니다.":"아직 노트가 없어요.<br>[+ 새 노트]에 AI가 정리해 준 설명을 붙여넣어 모아 보세요."}</div>`;return}
- list.forEach(n=>{
-  const c=document.createElement("button");c.className="nt-card";
-  const hn=(n.body.match(/^\s*#\s+/gm)||[]).length;
-  c.innerHTML=`<div class="nt-meta"><i class="path-dot" style="background:${ntColor(n.subject)}"></i><span>${esc(n.subject)}</span><span>· ${esc(n.updated||n.created||"")}</span>${n.type==="pdf"?`<span>· PDF ${((n.size||0)/1048576).toFixed(1)}MB</span>`:hn>1?`<span>· 목차 ${hn}개</span>`:""}</div><h3>${esc(n.title)}</h3><div class="nt-prev">${n.type==="pdf"?"PDF 문서 · 눌러서 바로 보기":esc(ntPlain(n.body).slice(0,160))}</div>`;
-  c.onclick=()=>openNote(n.id);box.appendChild(c);
- });
-}
-const PDF_MAX=15*1024*1024,CH=600000,PDFJS_WORKER="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-const PDFJS_SRC="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-const loadScript=src=>new Promise((res,rej)=>{const e=document.createElement("script");e.src=src;e.onload=res;e.onerror=()=>rej(new Error("PDF 뷰어를 불러오지 못했습니다"));document.head.appendChild(e)});
-const fchunk=(id,i)=>doc(fs,"vaults",uid,"notefiles",id+"_"+i);
-const pdfCache=new Map();
-let pdfObs=null,pdfDoc=null,pdfUrl=null,pdfToken=0;
-function pdfCleanup(){
- pdfToken++;
- if(pdfObs){pdfObs.disconnect();pdfObs=null}
- if(pdfDoc){try{pdfDoc.destroy()}catch(e){}pdfDoc=null}
- if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=null}
- $("ntBodyView").innerHTML="";$("ntPdfBar").classList.add("hide");
-}
-function bufToB64(buf){const u=new Uint8Array(buf);let t="";for(let i=0;i<u.length;i+=0x8000)t+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(t)}
-async function loadPdfBytes(n){
- if(pdfCache.has(n.id))return pdfCache.get(n.id);
- const snaps=await Promise.all(Array.from({length:n.chunks||0},(_,i)=>getDoc(fchunk(n.id,i))));
- let b64="";snaps.forEach((sn,i)=>{if(!sn.exists())throw new Error(`파일 조각 ${i+1}/${snaps.length}을 찾을 수 없습니다`);b64+=sn.data().d});
- const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
- if(pdfCache.size>=2)pdfCache.clear();
- pdfCache.set(n.id,u);return u;
-}
-async function renderPdfPage(doc0,box){
- try{
-  const pg=await doc0.getPage(+box.dataset.p),cw=box.clientWidth||800,v0=pg.getViewport({scale:1}),dpr=Math.min(window.devicePixelRatio||1,2);
-  const vp=pg.getViewport({scale:cw/v0.width*dpr}),cv=document.createElement("canvas");
-  cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);
-  box.style.aspectRatio=`${v0.width} / ${v0.height}`;
-  await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
-  box.appendChild(cv);
- }catch(e){console.error(e)}
-}
-async function pdfOutline(doc0,host,tok){
- try{
-  const ol=await doc0.getOutline();if(!ol||tok!==pdfToken)return;
-  const flat=[];(function walk(items,d){items.forEach(it=>{flat.push([it,d]);if(it.items&&it.items.length&&d<1)walk(it.items,d+1)})})(ol,0);
-  if(flat.length<3)return;
-  const tl=$("ntTocList");tl.innerHTML="";
-  flat.forEach(([it,d])=>{
-   const b=document.createElement("button");b.className="nt-toc-item"+(d?" sub":"");b.textContent=it.title;
-   b.onclick=async()=>{
-    try{let dest=it.dest;if(typeof dest==="string")dest=await doc0.getDestination(dest);if(!dest)return;
-     const idx=typeof dest[0]==="number"?dest[0]:await doc0.getPageIndex(dest[0]);
-     host.children[idx]&&host.children[idx].scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}
-   };
-   tl.appendChild(b);
-  });
-  $("ntToc").querySelector("summary").textContent=`목차 (${flat.length})`;$("ntToc").open=false;$("ntToc").classList.remove("hide");
- }catch(e){}
-}
-async function showPdf(n){
- const tok=pdfToken,host=$("ntBodyView");
- host.innerHTML='<div class="subtle">PDF를 불러오는 중...</div>';
- try{
-  const u=await loadPdfBytes(n);if(tok!==pdfToken)return;
-  pdfUrl=URL.createObjectURL(new Blob([u],{type:"application/pdf"}));
-  $("ntPdfOpen").href=pdfUrl;$("ntPdfDl").href=pdfUrl;$("ntPdfDl").download=n.title.replace(/[\\/:*?"<>|]/g,"_")+".pdf";$("ntPdfBar").classList.remove("hide");
-  if(!window.pdfjsLib){try{await loadScript(PDFJS_SRC)}catch(e){}}
-  if(!window.pdfjsLib){host.innerHTML=`<iframe class="nt-frame" src="${pdfUrl}"></iframe>`;$("ntPdfInfo").textContent=`${((n.size||u.length)/1048576).toFixed(1)}MB`;return}
-  pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;
-  const d0=await pdfjsLib.getDocument({data:u.slice()}).promise;
-  if(tok!==pdfToken){d0.destroy();return}
-  pdfDoc=d0;host.innerHTML="";
-  $("ntPdfInfo").textContent=`${d0.numPages}쪽 · ${((n.size||u.length)/1048576).toFixed(1)}MB`;
-  const p1=await d0.getPage(1),v1=p1.getViewport({scale:1});
-  pdfObs=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&!en.target.dataset.done){en.target.dataset.done="1";renderPdfPage(d0,en.target)}}),{rootMargin:"700px 0px"});
-  for(let i=1;i<=d0.numPages;i++){
-   const box=document.createElement("div");box.className="pdf-page";box.dataset.p=i;box.style.aspectRatio=`${v1.width} / ${v1.height}`;
-   host.appendChild(box);pdfObs.observe(box);
-  }
-  pdfOutline(d0,host,tok);
- }catch(e){
-  console.error(e);if(tok===pdfToken)host.innerHTML=`<div class="warn" style="display:block">PDF를 불러오지 못했습니다: ${esc(e.message||e)}</div>`;
- }
-}
-function openNote(id){
- const n=N.find(x=>x.id===id);if(!n)return;ntCurId=id;
- pdfCleanup();
- $("ntRTitle").textContent=n.title;
- $("ntRMeta").innerHTML=`<i class="path-dot" style="background:${ntColor(n.subject)}"></i><span>${esc(n.subject)}</span><span>· ${esc(n.updated||n.created||"")}</span>`;
- $("ntToc").classList.add("hide");$("ntTocList").innerHTML="";
- $("ntRead").querySelector(".nt-read").classList.toggle("pdfmode",n.type==="pdf");
- ntView("ntRead");
- if(n.type==="pdf"){showPdf(n);return}
- render("ntBodyView",n.body);
- const hs=[...$("ntBodyView").querySelectorAll("h1,h2")],tl=$("ntTocList");
- if(hs.length>=3){
-  hs.forEach(h=>{const b=document.createElement("button");b.className="nt-toc-item"+(h.tagName==="H2"?" sub":"");b.textContent=h.textContent;b.onclick=()=>h.scrollIntoView({behavior:"smooth",block:"start"});tl.appendChild(b)});
-  $("ntToc").querySelector("summary").textContent=`목차 (${hs.length})`;$("ntToc").open=false;$("ntToc").classList.remove("hide");
- }
-}
-let ntMode="text";
-function editNote(id,mode){
- ntEditId=id||null;const n=id?N.find(x=>x.id===id):null;
- ntMode=n?(n.type==="pdf"?"pdfedit":"text"):(mode||"text");
- $("ntTextF").classList.toggle("hide",ntMode!=="text");$("ntFileF").classList.toggle("hide",ntMode!=="pdfnew");
- $("ntSubj").value=n?n.subject:(ntSel!=="all"?ntSel:NT_SUBJ[0]);$("ntTitle").value=n?n.title:"";$("ntText").value=n&&n.type!=="pdf"?n.body:"";$("ntFile").value="";
- $("ntSave").textContent=ntMode==="pdfnew"?"업로드":"저장";$("ntSave").disabled=false;
- edOpen(); ntView("ntForm");$(ntMode==="pdfnew"?"ntFile":"ntTitle").focus();
-}
-
-// ---- 노트 편집기 (서식 도구 + 실시간 미리보기) ----
-const edT=()=>$("ntText");
-const BLK=/^(\s*)(#{1,6}\s+|>\s?|[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d+[.)]\s+)?/;
-const DIRL=/^\s*(:::|---\s*$)/;
-function edRep(a,b,text,s0,e0){
- const t=edT();t.focus();t.setSelectionRange(a,b);
- let ok=false;try{ok=document.execCommand("insertText",false,text)}catch(x){}
- if(!ok||t.value.slice(a,a+text.length)!==text){t.setRangeText(text,a,b,"end");t.dispatchEvent(new Event("input",{bubbles:true}))}
- t.setSelectionRange(s0,e0);
-}
-function edLines(){
- const t=edT(),v=t.value,s0=t.selectionStart,e0=t.selectionEnd;
- const a=s0===0?0:v.lastIndexOf("\n",s0-1)+1;
- let b=v.indexOf("\n",e0>s0&&v[e0-1]==="\n"?e0-1:e0);if(b<0)b=v.length;
- return{v,s:s0,e:e0,a,b};
-}
-function edMap(fn){const{v,a,b}=edLines();const out=fn(v.slice(a,b).split("\n")).join("\n");edRep(a,b,out,a,a+out.length)}
-function edWrap(l,r,ph){
- const t=edT(),v=t.value,s0=t.selectionStart,e0=t.selectionEnd,sel=v.slice(s0,e0);
- if(s0>=l.length&&v.slice(s0-l.length,s0)===l&&v.slice(e0,e0+r.length)===r&&!(l==="*"&&v[s0-2]==="*")){edRep(s0-l.length,e0+r.length,sel,s0-l.length,s0-l.length+sel.length);return}
- if(sel.length>=l.length+r.length&&sel.startsWith(l)&&sel.endsWith(r)&&!(l==="*"&&sel.startsWith("**"))){const inner=sel.slice(l.length,sel.length-r.length);edRep(s0,e0,inner,s0,s0+inner.length);return}
- const txt=sel||ph;edRep(s0,e0,l+txt+r,s0+l.length,s0+l.length+txt.length);
-}
-function edHead(n){
- edMap(ls=>ls.map(l=>{
-  if(!l.trim()||DIRL.test(l))return l;
-  const m=BLK.exec(l),pre=m[2]||"",cur=/^#/.test(pre)?pre.trim().length:0,rest=l.slice(m[0].length);
-  return (n&&n!==cur?"#".repeat(n)+" ":"")+rest;
- }));
-}
-function edList(kind){
- const test={ol:/^\s*\d+[.)]\s/,ul:/^\s*[-*+]\s(?!\[[ xX]\])/,ck:/^\s*[-*+]\s\[[ xX]\]\s/}[kind];
- edMap(ls=>{
-  const act=ls.filter(l=>l.trim()&&!DIRL.test(l)),all=act.length&&act.every(l=>test.test(l));let n=0;
-  return ls.map(l=>{
-   if(!l.trim()||DIRL.test(l))return l;
-   const m=BLK.exec(l),rest=l.slice(m[0].length),ind=m[1];
-   if(all)return ind+rest;
-   n++;return ind+(kind==="ol"?n+". ":kind==="ul"?"- ":"- [ ] ")+rest;
-  });
- });
-}
-function edQuote(){
- edMap(ls=>{
-  const act=ls.filter(l=>l.trim()),all=act.length&&act.every(l=>/^\s*>/.test(l));
-  return ls.map(l=>!l.trim()?l:all?l.replace(/^(\s*)>\s?/,"$1"):"> "+l);
- });
-}
-function edIndent(d){
- edMap(ls=>ls.map(l=>{
-  if(!l.trim()||DIRL.test(l))return l;
-  const list=/^\s*([-*+]|\d+[.)])\s/.test(l);
-  if(d>0)return list?"    "+l:"&emsp;&emsp;"+l;
-  return l.replace(/^(?: {1,4}|\t)/,"").replace(/^&emsp;(&emsp;)?/,"");
- }));
-}
-function edSpan(kind,cls){
- const t=edT(),v=t.value;let s0=t.selectionStart,e0=t.selectionEnd;
- const re=new RegExp('^<span class="'+kind+'-\\w+">([\\s\\S]*)</span>$');
- const apply=txt=>{const m=re.exec(txt),inner=m?m[1]:txt;return cls&&inner.trim()?`<span class="${kind}-${cls}">${inner}</span>`:inner};
- const sel=v.slice(s0,e0);
- if(e0>s0&&!sel.includes("\n")){
-  const pre=v.slice(0,s0).match(new RegExp('<span class="'+kind+'-\\w+">$'));
-  if(pre&&v.startsWith("</span>",e0)){s0-=pre[0].length;e0+=7}
-  const out=apply(v.slice(s0,e0));edRep(s0,e0,out,s0,s0+out.length);return;
- }
- edMap(ls=>ls.map(l=>{
-  if(!l.trim()||DIRL.test(l))return l;
-  const m=BLK.exec(l);return l.slice(0,m[0].length)+apply(l.slice(m[0].length));
- }));
-}
-function edAlign(kind){
- const t=edT(),v=t.value,lines=v.split("\n"),L=edLines();
- let st=v.slice(0,L.a).split("\n").length-1,en=st+v.slice(L.a,L.b).split("\n").length-1;
- if(t.selectionStart===t.selectionEnd){
-  while(st>0&&lines[st-1].trim()&&!/^\s*:::/.test(lines[st-1]))st--;
-  while(en<lines.length-1&&lines[en+1].trim()&&!/^\s*:::/.test(lines[en+1]))en++;
- }
- const hasW=st>0&&en<lines.length-1&&/^\s*:::\s*(left|center|right)\s*$/.test(lines[st-1])&&/^\s*:::\s*$/.test(lines[en+1]);
- let lo=hasW?st-1:st,hi=hasW?en+1:en,inner=lines.slice(st,en+1),out;
- if(hasW){
-  const cur=lines[st-1].replace(/\s/g,"").slice(3);
-  out=(kind==="left"||kind===cur)?inner:[":::"+kind,...inner,":::"];
- }else{
-  if(kind==="left")return;
-  out=inner.length===1&&!inner[0].trim()?[":::"+kind,"",":::"]:[":::"+kind,...inner,":::"];
- }
- let off=0;for(let i=0;i<lo;i++)off+=lines[i].length+1;
- let end=off;for(let i=lo;i<=hi;i++)end+=lines[i].length+(i<hi?1:0);
- const text=out.join("\n");
- let c0=off,c1=off+text.length;
- if(out[0].startsWith(":::")&&out.length>=3){c0=off+out[0].length+1;c1=off+text.length-4}
- edRep(off,end,text,c0,Math.max(c0,c1));
-}
-function edInsertBlock(txt,selA,selB){
- const{v,a,b}=edLines(),cur=v.slice(a,b).trim();
- const prev=a>0?v.slice(v.lastIndexOf("\n",a-2)+1,a-1):"";
- const lead=cur?"\n\n":(a>0&&prev.trim()?"\n":"");
- edRep(b,b,lead+txt+"\n\n",b+lead.length+selA,b+lead.length+selB);
-}
-const ED={
- bold:()=>edWrap("**","**","굵게"),italic:()=>edWrap("*","*","기울임"),underline:()=>edWrap("<u>","</u>","밑줄"),
- strike:()=>edWrap("~~","~~","취소선"),mark:()=>edWrap("==","==","강조"),
- left:()=>edAlign("left"),center:()=>edAlign("center"),right:()=>edAlign("right"),
- ol:()=>edList("ol"),ul:()=>edList("ul"),check:()=>edList("ck"),quote:edQuote,
- indent:()=>edIndent(1),outdent:()=>edIndent(-1),
- hr:()=>edInsertBlock("---",4,4),
- table:()=>{const x="| 제목 | 제목 | 제목 |\n| --- | --- | --- |\n| 내용 | 내용 | 내용 |";edInsertBlock(x,2,4)},
- code:()=>{const t=edT(),sel=t.value.slice(t.selectionStart,t.selectionEnd);sel.includes("\n")?edWrap("```\n","\n```","코드"):edWrap("`","`","코드")},
- math:()=>edWrap("$","$","수식")
-};
-const EDS={
- head:v=>edHead(+v),
- size:v=>edSpan("fs",v==="m"?"":v),
- color:v=>edSpan("tc",v==="none"?"":v)
-};
-$("edBar").addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()});
-$("edBar").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(b&&ED[b.dataset.act])ED[b.dataset.act]()});
-$("edBar").addEventListener("change",e=>{const sl=e.target.closest("select[data-sel]");if(!sl||!sl.value)return;EDS[sl.dataset.sel](sl.value);sl.value=""});
-edT().addEventListener("keydown",e=>{
- if(e.isComposing||e.keyCode===229)return;
- const t=e.target,mod=e.ctrlKey||e.metaKey;
- if(mod&&!e.altKey){
-  const k=e.key.toLowerCase();
-  if(k==="s"){e.preventDefault();$("ntSave").click();return}
-  const f={b:ED.bold,i:ED.italic,u:ED.underline}[k];if(f&&!e.shiftKey){e.preventDefault();f();return}
- }
- if(e.key==="Tab"&&!mod){
-  const{v,a,b}=edLines(),ls=v.slice(a,b).split("\n");
-  if(ls.some(l=>/^\s*([-*+]|\d+[.)])\s/.test(l))||(t.selectionStart!==t.selectionEnd&&ls.length>1)){e.preventDefault();edIndent(e.shiftKey?-1:1)}
-  return;
- }
- if(e.key==="Enter"&&!e.shiftKey&&!mod&&t.selectionStart===t.selectionEnd){
-  const{v,a,b}=edLines(),cur=t.selectionStart,line=v.slice(a,b);
-  const m=/^(\s*)(?:(\d+)([.)])|([-*+]))\s+(\[[ xX]\]\s+)?/.exec(line);
-  if(m&&cur>=a+m[0].length){
-   e.preventDefault();
-   if(!line.slice(m[0].length).trim()){edRep(a,b,"",a,a);return}
-   const pre=m[1]+(m[2]?(+m[2]+1)+m[3]:m[4])+" "+(m[5]?"[ ] ":"");
-   edRep(cur,cur,"\n"+pre,cur+1+pre.length,cur+1+pre.length);
-  }
- }
-});
-// 미리보기
-let edTimer=0,mjTimer=0;
-function ntPrev(){
- clearTimeout(edTimer);
- edTimer=setTimeout(()=>{
-  const box=$("ntPrevBox"),v=edT().value;
-  box.innerHTML=v.trim()?md(v):'<div class="ed-empty">쓰는 내용이 여기에 그대로 보여요.</div>';
-  clearTimeout(mjTimer);mjTimer=setTimeout(()=>{if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([box]).catch(()=>{})},300);
- },120);
-}
-edT().addEventListener("input",ntPrev);
-edT().addEventListener("scroll",()=>{
- if($("edPanes").dataset.v!=="split"||innerWidth<=760)return;
- const t=edT(),pv=$("ntPrevBox"),r=t.scrollTop/Math.max(1,t.scrollHeight-t.clientHeight);
- pv.scrollTop=r*(pv.scrollHeight-pv.clientHeight);
-});
-function edView(v){
- $("edPanes").dataset.v=v;LS.set("rq_ed_view",v);
- document.querySelectorAll("#edViews button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-}
-document.querySelectorAll("#edViews button").forEach(b=>b.onclick=()=>{edView(b.dataset.v);ntPrev()});
-function edOpen(){
- const sv=LS.get("rq_ed_view");
- edView(["write","split","prev"].includes(sv)?sv:(innerWidth>760?"split":"write"));
- ntPrev();
-}
-$("ntNew").onclick=()=>editNote(null,"text");
-$("ntNewPdf").onclick=()=>editNote(null,"pdfnew");
-$("ntFile").onchange=()=>{const f=$("ntFile").files[0];if(f&&!$("ntTitle").value.trim())$("ntTitle").value=f.name.replace(/\.pdf$/i,"")};
-$("ntSearch").oninput=renderNotes;
-$("ntBack").onclick=()=>{ntView("ntList");renderNotes()};
-$("ntEditBtn").onclick=()=>editNote(ntCurId);
-$("ntCancel").onclick=()=>{if(ntEditId)openNote(ntEditId);else ntView("ntList")};
-$("ntSave").onclick=async()=>{
- if(!ready)return cloud(()=>{});
- const subject=$("ntSubj").value;let title=$("ntTitle").value.trim();
- if(ntMode==="pdfnew"){
-  const f=$("ntFile").files[0];
-  if(!f)return alert("PDF 파일을 선택해 주세요.");
-  if(f.type!=="application/pdf"&&!/\.pdf$/i.test(f.name))return alert("PDF 파일만 올릴 수 있어요.");
-  if(f.size>PDF_MAX)return alert(`파일이 너무 큽니다 (${(f.size/1048576).toFixed(1)}MB). 15MB 이하로 줄이거나 나누어 올려 주세요.`);
-  if(!title)title=f.name.replace(/\.pdf$/i,"");
-  const btn=$("ntSave");btn.disabled=true;btn.textContent="준비 중...";
-  try{
-   const b64=bufToB64(await f.arrayBuffer()),parts=[];
-   for(let i=0;i<b64.length;i+=CH)parts.push(b64.slice(i,i+CH));
-   const id=newId();
-   for(let i=0;i<parts.length;i+=6){
-    const b=writeBatch(fs);parts.slice(i,i+6).forEach((d,j)=>b.set(fchunk(id,i+j),{n:id,i:i+j,d}));
-    await b.commit();btn.textContent=`업로드 중 ${Math.min(100,Math.round((i+6)/parts.length*100))}%`;
-   }
-   const n={id,type:"pdf",subject,title:title.slice(0,120),body:"",size:f.size,chunks:parts.length,created:today(),updated:today()};
-   await setDoc(nDoc(id),n);
-   N.unshift(n);renderNotes();openNote(id);
-  }catch(e){console.error(e);alert("업로드 실패: "+(e.message||e));btn.disabled=false;btn.textContent="업로드"}
-  return;
- }
- if(ntMode==="pdfedit"){
-  const n=N.find(x=>x.id===ntEditId);if(!n)return;if(!title)return alert("제목을 입력해 주세요.");
-  Object.assign(n,{subject,title,updated:today()});cloud(()=>setDoc(nDoc(n.id),n));renderNotes();openNote(n.id);return;
- }
- const body=$("ntText").value.trim();if(!body)return alert("내용을 입력해 주세요.");
- if(body.length>300000)return alert("노트가 너무 깁니다. 여러 개로 나누어 저장해 주세요.");
- if(!title){const m=body.match(/^\s*#{1,6}\s*(.+)$/m);title=(m?m[1]:body.split("\n")[0]).replace(/[*_`#]/g,"").trim().slice(0,100)||"제목 없음"}
- let n;
- if(ntEditId){n=N.find(x=>x.id===ntEditId);Object.assign(n,{subject,title,body,updated:today()})}
- else{n={id:newId(),subject,title,body,created:today(),updated:today()};N.unshift(n)}
- cloud(()=>setDoc(nDoc(n.id),n));renderNotes();openNote(n.id);
-};
-$("ntDel").onclick=()=>{
- const n=N.find(x=>x.id===ntCurId);if(!n||!confirm(`"${n.title}" 노트를 삭제할까요?`))return;
- const refs=[nDoc(n.id)];if(n.type==="pdf")for(let i=0;i<(n.chunks||0);i++)refs.push(fchunk(n.id,i));
- N=N.filter(x=>x.id!==n.id);pdfCache.delete(n.id);cloud(()=>batchDelete(refs));renderNotes();ntView("ntList");
-};
-
 // ---- Brain Dump ----
 const dumpDoc=()=>doc(fs,"vaults",uid,"meta","braindump");
 const saveD=()=>cloud(()=>setDoc(dumpDoc(),{items:D}));
@@ -3144,9 +2733,9 @@ async function start(code,remember){
  $("loginScreen").classList.add("hide");$("loader").classList.remove("hide");
  uid=code;
  try{
-  const[qs,rs,hs,ts,ss,shs,dms,nts,chs0]=await Promise.all([getDocs(qCol()),getDocs(rCol()),getDoc(hDoc()),getDoc(tDoc()),getDoc(sDoc()),getDoc(shDoc()),getDoc(dumpDoc()),getDocs(nCol()).catch(()=>null),getDoc(chDoc()).catch(()=>null)]);
+  const[qs,rs,hs,ts,ss,shs,dms,chs0]=await Promise.all([getDocs(qCol()),getDocs(rCol()),getDoc(hDoc()),getDoc(tDoc()),getDoc(sDoc()),getDoc(shDoc()),getDoc(dumpDoc()),getDoc(chDoc()).catch(()=>null)]);
   Q=qs.docs.map(d=>({...d.data(),id:d.id}));R={};rs.docs.forEach(d=>R[d.id]=d.data());H=hs.exists()?hs.data().days||{}:{};
-  CHAP=chs0&&chs0.exists()?chs0.data().list||{}:{};T=(ts.exists()?ts.data().items||[]:[]).filter(x=>x.date>=addDays(today(),-60)||!x.done);DR=ts.exists()&&Array.isArray(ts.data().dropped)?ts.data().dropped:[];tdDay=today();ST=ss.exists()?ss.data():{};SH=shs.exists()?shs.data().days||{}:{};BH=shs.exists()?shs.data().brk||{}:{};SS=shs.exists()?shs.data().ses||{}:{};GOAL=shs.exists()&&shs.data().goal||240;D=dms.exists()?dms.data().items||[]:[];notesOk=!!nts;N=nts?nts.docs.map(d=>({...d.data(),id:d.id})):[];
+  CHAP=chs0&&chs0.exists()?chs0.data().list||{}:{};T=(ts.exists()?ts.data().items||[]:[]).filter(x=>x.date>=addDays(today(),-60)||!x.done);DR=ts.exists()&&Array.isArray(ts.data().dropped)?ts.data().dropped:[];tdDay=today();ST=ss.exists()?ss.data():{};SH=shs.exists()?shs.data().days||{}:{};BH=shs.exists()?shs.data().brk||{}:{};SS=shs.exists()?shs.data().ses||{}:{};GOAL=shs.exists()&&shs.data().goal||240;D=dms.exists()?dms.data().items||[]:[];
   ready=true;$("warn").style.display="none";
   if(remember)LS.set("rq_code",code);else LS.del("rq_code");
  }catch(e){
@@ -3154,7 +2743,7 @@ async function start(code,remember){
   if(e.code==="permission-denied"){uid=null;LS.del("rq_code");return showLogin("접근 번호가 올바르지 않습니다.")}
   $("warn").textContent="클라우드 데이터를 불러오지 못해 저장이 잠겨 있습니다. 새로고침 후 다시 시도해 주세요.";$("warn").style.display="block";
  }
- renderSubjects();renderPath();updateTop();renderTodo();renderDump();renderNotes();$("loader").classList.add("hide");
+ renderSubjects();renderPath();updateTop();renderTodo();renderDump();$("loader").classList.add("hide");
 }
 $("loginBtn").onclick=()=>{
  const c=$("codeInput").value.trim();
