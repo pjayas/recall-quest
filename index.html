@@ -1198,13 +1198,11 @@ details.box-card summary{cursor:pointer}
 <div id="reveal" class="hide">
 <div class="cmp-label">내가 쓴 답</div><div class="mine" id="mineBox"></div>
 <div class="cmp-label">정답</div><div class="answer" id="modalanswer"></div>
-<div id="kwWrap" class="hide"><div class="cmp-label">떠올린 키워드 체크</div><div class="kwbox" id="kwBox"></div></div>
 <div id="relWrap" class="hide"><div class="cmp-label">함께 연결해 기억할 관련 개념</div><div class="rel-box" id="relBox"></div><div id="relPreview" class="rel-preview hide"></div></div>
 </div>
 <div id="explainBox" class="hide"><div class="cmp-label">쉬운 설명</div><div class="explain" id="explainBody"></div></div>
 <div class="modalactions">
 <button class="action primary" id="revealBtn">정답 확인</button>
-<button class="action primary hide" id="autoBtn"></button>
 <button class="action" data-rate="known">잘 기억함 (1)</button>
 <button class="action" data-rate="partial">조금 헷갈림 (2)</button>
 <button class="action" data-rate="missed">다시 볼래요 (3)</button>
@@ -1348,11 +1346,6 @@ function todayParts(){
  const nw=Q.filter(q=>!rec(q).last).sort((a,b)=>(b.created||"").localeCompare(a.created||"")).slice(0,left);
  return[dq,nw];
 }
-function pruneMiss(q){
- const r=R[q.id];if(!r||!Array.isArray(r.miss))return;
- const ks=new Set(kwList(q.keywords)),nm=r.miss.filter(k=>ks.has(k));
- if(nm.length!==r.miss.length){r.miss=nm;cloud(()=>setDoc(rDoc(q.id),r))}
-}
 function findRelated(q){
  const base=tokens(q),baseKw=new Set(kwList(q.keywords).map(k=>k.toLowerCase()));
  return Q.filter(x=>x.id!==q.id&&x.subject===q.subject).map(x=>{
@@ -1474,7 +1467,7 @@ function drawNodes(){
    const dt=dateOf(q);
    if(byCh){const key=chOf(q)?q.chId:"";if(key!==last){last=key;const h=document.createElement("div");h.className="date-head";h.textContent=`${chText(chOf(q))} · ${qs.filter(x=>(chOf(x)?x.chId:"")===key).length}문제`;list.appendChild(h)}}
     if(grouped&&dt!==last){last=dt;const h=document.createElement("div");h.className="date-head";h.textContent=`${dt} · ${qs.filter(x=>dateOf(x)===dt).length}문제`;list.appendChild(h)}
-   const r=rec(q),kset=new Set(kwList(q.keywords)),miss=(r.miss||[]).filter(k=>kset.has(k)),flags=(r.overconf?"착각 주의 · ":"")+(r.confused?"이해 필요 · ":"")+(miss.length?"빠뜨린 키워드: "+esc(miss.join(", ")):"");
+   const r=rec(q),flags=(r.overconf?"착각 주의 · ":"")+(r.confused?"이해 필요 · ":"");
    const c=document.createElement("button");c.className="q-card"+(moveMode&&moveSel.has(q.id)?" picked":"");
    const cq=chOf(q),tag=cq&&chflt==="all"&&effSort!=="ch"?`<em class="ch-tag">${esc(cq.no)}</em>`:"";
    c.innerHTML=`${moveMode?'<span class="q-pick">✓</span>':""}<span class="q-text">${j+1}. ${tag}${esc(q.q)}${flags?`<small>${flags.replace(/ · $/,"")}</small>`:""}</span><span class="badge ${status(q)}">${lbl[status(q)]}${pct(q)}</span>`;
@@ -1603,7 +1596,7 @@ function openLesson(q){
  $("modalmeta").textContent=metaText(q);
  render("modalquestion",q.q);
  const im=$("modalimage");if(q.img){im.src=q.img;im.classList.remove("hide")}else{im.classList.add("hide");im.removeAttribute("src")}
- $("myAns").value="";$("writeBox").classList.remove("hide");$("reveal").classList.add("hide");$("kwWrap").classList.add("hide");$("autoBtn").classList.add("hide");
+ $("myAns").value="";$("writeBox").classList.remove("hide");$("reveal").classList.add("hide");
  $("relWrap").classList.add("hide");$("relPreview").classList.add("hide");
  const kws=kwList(q.keywords);
  $("hintBtn").classList.toggle("hide",!kws.length);$("hintBtn").disabled=false;$("hintBtn").textContent="힌트 보기";
@@ -1647,31 +1640,11 @@ document.querySelectorAll("[data-conf]").forEach(b=>{
  };
 });
 
-function suggest(){
- const cs=[...document.querySelectorAll("#kwBox input")];if(!cs.length)return null;
- const r=cs.filter(c=>c.checked).length/cs.length;return r>=.8?"known":r>=.5?"partial":"missed";
-}
-const KL={known:"잘 기억함",partial:"조금 헷갈림",missed:"다시 볼래요"};
-function updateSug(){
- const s=suggest();document.querySelectorAll("[data-rate]").forEach(b=>b.classList.toggle("sug",b.dataset.rate===s));
- if(s){$("autoBtn").textContent=`체크 결과로 채점 완료 → ${KL[s]} (Enter)`;$("autoBtn").dataset.rate=s}
-}
-function buildKw(pre){
- const kws=kwList(cur.keywords),box=$("kwBox");box.innerHTML="";
- kws.forEach(k=>{
-  const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=k;
-  c.checked=!!(pre&&pre.has(k));l.classList.toggle("on",c.checked);
-  l.append(c,document.createTextNode(k));
-  c.onchange=()=>{l.classList.toggle("on",c.checked);updateSug()};box.appendChild(l);
- });
- $("kwWrap").classList.toggle("hide",!kws.length);$("autoBtn").classList.toggle("hide",!kws.length);
-}
 function revealAnswer(){
  if(!$("myAns").value.trim()){$("feedback").textContent="먼저 떠올린 내용을 적어주세요. 전혀 모르겠다면 '모름'이라고 적으면 됩니다.";$("myAns").focus();return}
  clearInterval(tick);
  $("mineBox").textContent=$("myAns").value;render("modalanswer",cur.a);
- const kws=kwList(cur.keywords);buildKw();
- // 관련 개념 연결 (스키마)
+  // 관련 개념 연결 (스키마)
  const rels=findRelated(cur),rbox=$("relBox"),rprev=$("relPreview");
  rbox.innerHTML="";rprev.classList.add("hide");rprev.innerHTML="";
  $("relWrap").classList.toggle("hide",!rels.length);
@@ -1691,17 +1664,15 @@ function revealAnswer(){
  });
  $("writeBox").classList.add("hide");$("reveal").classList.remove("hide");$("revealBtn").classList.add("hide");
  document.querySelectorAll("[data-rate]").forEach(b=>b.disabled=false);
- if(kws.length){updateSug();$("feedback").textContent="키워드를 체크하면 자동 채점됩니다. 직접 고를 수도 있어요. (단축키 1, 2, 3)"}
- else $("feedback").textContent="내 답과 정답을 비교한 뒤 기억 수준을 선택하세요. (단축키 1, 2, 3)";
+ $("feedback").textContent="내 답과 정답을 비교한 뒤 기억 수준을 선택하세요. (단축키 1, 2, 3, 4)";
  document.activeElement&&document.activeElement.blur();
 }
 $("revealBtn").onclick=revealAnswer;
-$("autoBtn").onclick=()=>rate($("autoBtn").dataset.rate);
 const closeModal=()=>{qeShow(false);if(rfT)flushRefresh();clearInterval(tick);$("modalback").classList.remove("open");locked=false;cur=null};
 
 function advance(){if(qi<queue.length-1){qi++;openLesson(queue[qi])}else if(sess.n)showSummary();else closeModal()}
 function showExplain(){
- document.querySelectorAll("[data-rate]").forEach(b=>b.classList.add("hide"));$("autoBtn").classList.add("hide");
+ document.querySelectorAll("[data-rate]").forEach(b=>b.classList.add("hide"));
  $("explainBox").classList.remove("hide");$("nextBtn").classList.remove("hide");
  const body=$("explainBody");
  if(cur.explain)render("explainBody",cur.explain);
@@ -1722,7 +1693,6 @@ function rate(k){
  locked=true;
  const t=today(),r=R[cur.id]=R[cur.id]||{},id=cur.id,R0=ret(cur),S0=stab(r);
  const kws=kwList(cur.keywords);
- r.miss=kws.length?[...document.querySelectorAll("#kwBox input")].filter(c=>!c.checked).map(c=>c.value):[];
  const conf=k==="confused";if(conf)k="missed";const retry=again.has(id);if(!retry){sess[k]++;sess.n++}
  const overconf=confLv==="high"&&k==="missed";
  if(k==="missed")r.lapses=(r.lapses||0)+1;
@@ -1755,7 +1725,6 @@ addEventListener("keydown",e=>{
  if(!revealed){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();revealAnswer()}return}
  if(!$("nextBtn").classList.contains("hide")){if(e.key==="Enter"||e.key===" "){e.preventDefault();advance()}return}
  if(e.key==="1")rate("known");else if(e.key==="2")rate("partial");else if(e.key==="3")rate("missed");else if(e.key==="4")rate("confused");
- else if(e.key==="Enter"&&!$("autoBtn").classList.contains("hide")){e.preventDefault();rate($("autoBtn").dataset.rate)}
 });
 // ---- 복습 중 바로 문제 수정 ----
 const qeOpen=()=>!$("qeBox").classList.contains("hide");
@@ -1783,14 +1752,14 @@ $("qeSave").onclick=()=>{
  if(!q||!a)return toast("문제와 정답을 모두 입력해 주세요.");
  if(Q.some(x=>x.subject===cur.subject&&x.q===q&&x.id!==cur.id))return toast("이 과목에 동일한 문제가 이미 있습니다.");
  if(!ready)return cloud(()=>{});
- const revealed=!$("reveal").classList.contains("hide"),keep=new Set([...document.querySelectorAll("#kwBox input:checked")].map(c=>c.value));
- Object.assign(cur,{q,a,keywords:kw,explain:ex});{const cv=$("qeC").value;if(cv)cur.chId=cv;else delete cur.chId}pruneMiss(cur);$("modalmeta").textContent=metaText(cur);
+ const revealed=!$("reveal").classList.contains("hide");
+ Object.assign(cur,{q,a,keywords:kw,explain:ex});{const cv=$("qeC").value;if(cv)cur.chId=cv;else delete cur.chId}$("modalmeta").textContent=metaText(cur);
  cloud(()=>setDoc(qDoc(cur.id),cur));
  render("modalquestion",cur.q);
  // 키워드가 바뀌었을 수 있으니 힌트를 처음 상태로
  hintLv=0;$("hintBox").classList.add("hide");$("hintBox").textContent="";
  $("hintBtn").classList.toggle("hide",!kw.length);$("hintBtn").disabled=false;$("hintBtn").textContent="힌트 보기";
- if(revealed){render("modalanswer",cur.a);buildKw(keep);if(kw.length)updateSug();
+ if(revealed){render("modalanswer",cur.a);
   if(!$("explainBox").classList.contains("hide")){if(ex)render("explainBody",ex)}}
  qeShow(false);lazyRefresh();toast("문제를 수정했어요");
 };
@@ -1928,7 +1897,7 @@ $("addQ").onclick=async()=>{
  $("addQ").disabled=true;$("addQ").textContent="저장 중...";
  let img;try{if(f)img=await compress(f)}catch(e){alert("이미지를 처리하지 못했습니다. 다른 파일을 선택해 주세요.");$("addQ").disabled=false;$("addQ").textContent=editId?"수정 완료":"개별 문제 등록";return}
  let o;
- if(editId){o=Q.find(x=>x.id===editId);Object.assign(o,{subject:s,q,a,keywords:kw,explain:ex});if(chv&&(CHAP[s]||[]).some(c=>c.id===chv))o.chId=chv;else delete o.chId;pruneMiss(o);if(img)o.img=img;else if($("delImg").checked)delete o.img}
+ if(editId){o=Q.find(x=>x.id===editId);Object.assign(o,{subject:s,q,a,keywords:kw,explain:ex});if(chv&&(CHAP[s]||[]).some(c=>c.id===chv))o.chId=chv;else delete o.chId;if(img)o.img=img;else if($("delImg").checked)delete o.img}
  else{o={id:newId(),created:today(),subject:s,q,a,keywords:kw,explain:ex};if(chv)o.chId=chv;if(img)o.img=img;Q.push(o)}
  cloud(()=>setDoc(qDoc(o.id),o));resetForm();refresh();
 };
@@ -1953,8 +1922,8 @@ function renderBankList(sq=""){
   const c=document.createElement("div");c.className="bank-subject-content";
   qs.forEach(q=>{
    const row=document.createElement("div");row.className="problemrow";
-   const a=q.a.length>35?q.a.slice(0,35)+"...":q.a,kn=kwList(q.keywords).length;
-   row.innerHTML=`<div style="flex:1"><strong>${esc(q.q)}${q.img?" 🖼️":""}</strong><small>${chOf(q)?esc(chText(chOf(q)))+" · ":""}${esc(dateOf(q))} · 키워드 ${kn}개 · ${esc(a)}</small></div><div style="white-space:nowrap"><button class="smallbtn xs" style="margin-right:6px">수정</button><button class="smallbtn danger xs">삭제</button></div>`;
+   const a=q.a.length>35?q.a.slice(0,35)+"...":q.a;
+   row.innerHTML=`<div style="flex:1"><strong>${esc(q.q)}${q.img?" 🖼️":""}</strong><small>${chOf(q)?esc(chText(chOf(q)))+" · ":""}${esc(dateOf(q))} · ${esc(a)}</small></div><div style="white-space:nowrap"><button class="smallbtn xs" style="margin-right:6px">수정</button><button class="smallbtn danger xs">삭제</button></div>`;
    const [eb,db]=row.querySelectorAll("button");
    eb.onclick=()=>{
     editId=q.id;$("mSubj").value=q.subject;$("bQ").value=q.q;$("bA").value=q.a;$("bK").value=kwList(q.keywords).join(", ");$("bE").value=q.explain||"";$("bImg").value="";$("delImg").checked=false;
