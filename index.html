@@ -2035,7 +2035,14 @@ $("stReset").onclick=()=>{const d=tdDay||today();if(!SH[d]||confirm("이 날의 
 const SW_KEY="rq_sw",baseTitle=document.title;
 const swLoad=()=>{try{const x=JSON.parse(LS.get(SW_KEY));if(x&&(x.ph==="study"||x.ph==="brk")&&x.start)return x}catch(e){}return{ph:"idle",start:0}};
 let SW=swLoad();
-const swSave=()=>LS.set(SW_KEY,JSON.stringify(SW));
+const swSave=()=>{LS.set(SW_KEY,JSON.stringify(SW));swPublish()};
+// ---- 데스크톱 펫 연동: 스톱워치 상태를 meta/study 의 live 필드로 내보낸다 ----
+// at 은 heartbeat(45초마다 갱신). 브라우저를 닫으면 갱신이 멈추므로 펫이 "끊김"으로 판단한다.
+// cloud() 는 실패 시 alert 를 띄우므로 쓰지 않고, 실패는 조용히 무시한다(펫 연동이 공부 기록을 방해하면 안 됨).
+function swPublish(){
+ if(!ready||!uid)return;
+ try{setDoc(shDoc(),{live:{ph:SW.ph,start:SW.start||0,at:Date.now()}},{merge:true}).catch(()=>{})}catch(e){}
+}
 const swSec=()=>SW.ph==="idle"?0:Math.max(0,Math.floor((Date.now()-SW.start)/1000));
 const swClock=s=>{const p=n=>String(n).padStart(2,"0"),h=Math.floor(s/3600);return (h?h+":":"")+p(Math.floor(s%3600/60))+":"+p(s%60)};
 // 시작한 날짜 기준으로 분 단위 저장
@@ -2266,6 +2273,7 @@ $("swCancel").onclick=()=>{
  toast(`${label} 기록(${t})을 저장하지 않고 취소했어요`,"되돌리기",()=>{if(SW.ph==="idle"){SW=prev;swSave();swRender()}},8000);
 };
 swRender();setInterval(swRender,500);
+setInterval(()=>{if(SW.ph!=="idle")swPublish()},45000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)swRender()});
 window.addEventListener("storage",e=>{if(e.key===SW_KEY){SW=swLoad();swRender()}});
 
@@ -2705,7 +2713,7 @@ async function start(code,remember){
   const[qs,rs,hs,ts,ss,shs,dms,chs0]=await Promise.all([getDocs(qCol()),getDocs(rCol()),getDoc(hDoc()),getDoc(tDoc()),getDoc(sDoc()),getDoc(shDoc()),getDoc(dumpDoc()),getDoc(chDoc()).catch(()=>null)]);
   Q=qs.docs.map(d=>({...d.data(),id:d.id}));R={};rs.docs.forEach(d=>R[d.id]=d.data());H=hs.exists()?hs.data().days||{}:{};
   CHAP=chs0&&chs0.exists()?chs0.data().list||{}:{};T=(ts.exists()?ts.data().items||[]:[]).filter(x=>x.date>=addDays(today(),-60)||!x.done);DR=ts.exists()&&Array.isArray(ts.data().dropped)?ts.data().dropped:[];tdDay=today();ST=ss.exists()?ss.data():{};SH=shs.exists()?shs.data().days||{}:{};BH=shs.exists()?shs.data().brk||{}:{};SS=shs.exists()?shs.data().ses||{}:{};GOAL=shs.exists()&&shs.data().goal||240;D=dms.exists()?dms.data().items||[]:[];
-  ready=true;$("warn").style.display="none";
+  ready=true;swPublish();$("warn").style.display="none";
   if(remember)LS.set("rq_code",code);else LS.del("rq_code");
  }catch(e){
   console.error("데이터 로드 실패:",e);ready=false;
