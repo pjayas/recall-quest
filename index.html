@@ -1053,6 +1053,7 @@ details.box-card summary{cursor:pointer}
 .pl-wk{display:grid;grid-template-columns:70px minmax(0,1fr) 130px;gap:10px;align-items:center;padding:9px 0;font-size:13px;border-bottom:1px solid var(--line)}
 .pl-wk button{background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .pl-track{display:flex;height:18px;background:var(--line);border-radius:6px;overflow:hidden}
+#plEd{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
 </style>
 </head>
 <body>
@@ -2659,7 +2660,7 @@ $("tdToday").onclick=()=>{tdDay=today();renderTodo()};
 
 // ---- 플래너: 10분 타임테이블 + 위클리 ----
 // 칸 값은 "과목|할일id" (스톱워치 자동 기록은 "|sw"), 칸 번호는 0~143
-let PL={},plOk=false,plMode="d",plSel=null,plDawn=false,plStroke=null;
+let PL={},plOk=false,plMode="d",plSel=null,plDawn=false,plStroke=null,plAll=false,plEdit=null;
 const plDoc=()=>doc(fs,"vaults",uid,"meta","planner");
 async function plLoad(){
  try{const d=await getDoc(plDoc()),days=d.exists()?d.data().days||{}:{};PL={};for(const k in days)PL[k]=JSON.parse(days[k]);plOk=true}
@@ -2685,9 +2686,10 @@ function plRender(){
 }
 function plDaily(){
  const l=plList(),m=PL[tdDay]||{},vals=Object.values(m),mins=id=>vals.filter(v=>v.split("|")[1]===id).length*10;
- if(plSel!=="erase"&&!l.some(x=>x.id===plSel))plSel=l[0]?.id||"etc";
+ const vis=plAll?l:l.filter(x=>x.type==="review"||mins(x.id)),hidden=l.length-vis.length;
+ if(plSel!=="erase"&&plSel!=="etc"&&!vis.some(x=>x.id===plSel))plSel=vis[0]?.id||"etc";
  const brush=(id,title,sub,color)=>`<button class="pl-brush${plSel===id?" on":""}" data-brush="${id}"><i style="background:${color}"></i><span>${title}<small>${sub}</small></span></button>`;
- const list=l.map(x=>`<div class="pl-item"><input type="checkbox" data-done="${x.id}" aria-label="완료"${x.done?" checked":""}>${brush(x.id,x.done?`<s>${esc(x.text)}</s>`:esc(x.text),`${x.time?fmtTimeKo(x.time)+", ":""}${fmtMin(mins(x.id))}`,plColor(x.subj))}<select data-subj="${x.id}" aria-label="과목"><option value="">과목 없음</option>${subjects.map(s=>`<option${s.name===x.subj?" selected":""}>${s.name}</option>`).join("")}</select></div>`).join("")||'<p class="subtle">이 날의 할 일이 없어요. 아래에 추가해 주세요.</p>';
+ const list=(vis.map(x=>plEdit===x.id?`<div class="pl-item"><input id="plEd" value="${esc(x.text)}" aria-label="할 일 수정"><button class="smallbtn xs primary" data-save="${x.id}">저장</button><button class="smallbtn xs" data-cancel="1">취소</button></div>`:`<div class="pl-item"><input type="checkbox" data-done="${x.id}" aria-label="완료"${x.done?" checked":""}>${brush(x.id,x.done?`<s>${esc(x.text)}</s>`:esc(x.text),`${x.time?fmtTimeKo(x.time)+", ":""}${fmtMin(mins(x.id))}`,plColor(x.subj))}<select data-subj="${x.id}" aria-label="과목"><option value="">과목 없음</option>${subjects.map(s=>`<option${s.name===x.subj?" selected":""}>${s.name}</option>`).join("")}</select><button class="td-x" data-edit="${x.id}" aria-label="수정" title="수정">✎</button><button class="td-x" data-del="${x.id}" aria-label="삭제" title="삭제">✕</button></div>`).join("")||'<p class="subtle">이 날의 공부 할 일이 없어요. 아래에 추가해 주세요.</p>')+(hidden||plAll?`<button class="smallbtn xs" data-all="1" style="margin-bottom:8px">${plAll?"공부 할 일만 보기":`다른 할 일 ${hidden}개 보기`}</button>`:"");
  const dawn=plDawn||Object.keys(m).some(k=>k<36);
  let grid="";
  for(let h=dawn?0:6;h<24;h++){
@@ -2701,7 +2703,7 @@ function plDaily(){
   }
   grid+="</div>";
  }
- $("plBody").innerHTML=`<div class="pl-day"><div class="todo"><div class="pl-title"><span>타임테이블</span><b>${fmtMin(vals.length*10)}</b></div><div class="pl-sheet">${grid}</div><p class="pl-help">한 칸은 10분이에요. 할 일을 고르고 누르거나 가로로 끌어 칠하세요.</p>${dawn?"":'<button class="smallbtn xs" id="plDawn" style="margin-top:8px">새벽 0~6시 보기</button>'}</div><div class="todo pl-side"><div class="pl-title"><span>할 일</span><span class="subtle">${l.filter(x=>x.done).length}/${l.length} 완료</span></div>${list}<div class="pl-tools">${brush("etc","자율 공부",fmtMin(mins("etc")),"#c9ccc6")}${brush("erase","지우개","칸 지우기","var(--line-strong)")}</div><input id="plNew" placeholder="할 일을 적고 Enter" aria-label="할 일 추가"></div></div>`;
+ $("plBody").innerHTML=`<div class="pl-day"><div class="todo"><div class="pl-title"><span>타임테이블</span><b>${fmtMin(vals.length*10)}</b></div><div class="pl-sheet">${grid}</div><p class="pl-help">한 칸은 10분이에요. 할 일을 고르고 누르거나 가로로 끌어 칠하세요.</p>${dawn?"":'<button class="smallbtn xs" id="plDawn" style="margin-top:8px">새벽 0~6시 보기</button>'}</div><div class="todo pl-side"><div class="pl-title"><span>할 일</span><span class="subtle">${vis.filter(x=>x.done).length}/${vis.length} 완료</span></div>${list}<div class="pl-tools">${brush("etc","자율 공부",fmtMin(mins("etc")),"#c9ccc6")}${brush("erase","지우개","칸 지우기","var(--line-strong)")}</div><input id="plNew" placeholder="할 일을 적고 Enter" aria-label="할 일 추가"></div></div>`;
 }
 function plWeekly(w){
  const by={},rows=w.map(d=>{const c={};Object.values(PL[d]||{}).forEach(v=>{const s=v.split("|")[0]||"과목 없음";c[s]=(c[s]||0)+10;by[s]=(by[s]||0)+10});return{d,c,sum:Object.values(c).reduce((a,b)=>a+b,0),l:T.filter(x=>x.date===d)}});
@@ -2738,7 +2740,17 @@ const plEnd=cancel=>{
 };
 addEventListener("pointerup",()=>plEnd(false));addEventListener("pointercancel",()=>plEnd(true));
 plBody.onclick=e=>{
- const b=e.target.closest("[data-brush],[data-day],#plDawn");if(!b)return;
+ const b=e.target.closest("[data-brush],[data-day],[data-edit],[data-del],[data-save],[data-cancel],[data-all],#plDawn");if(!b)return;
+ const{edit,del,save,cancel,all}=b.dataset;
+ if(edit){plEdit=edit;plRender();return $("plEd").focus()}
+ if(save)return plSaveEdit(save);
+ if(cancel){plEdit=null;return plRender()}
+ if(all){plAll=!plAll;return plRender()}
+ if(del){
+  const x=T.find(y=>y.id===del);if(!x)return;
+  T=T.filter(y=>y.id!==del);saveT();renderTodo();
+  return toast("할 일을 삭제했어요","되돌리기",()=>{T.push(x);saveT();renderTodo()});
+ }
  if(b.id==="plDawn")plDawn=true;
  else if(b.dataset.day){plMode="d";tdDay=b.dataset.day;return renderTodo()}
  else plSel=b.dataset.brush;
@@ -2754,7 +2766,16 @@ plBody.onchange=e=>{
  }
  saveT();renderTodo();
 };
+function plSaveEdit(id){
+ const x=T.find(y=>y.id===id),raw=$("plEd").value.trim();if(!x||!raw)return $("plEd").focus();
+ const{time,text}=parseTime(raw);x.text=text;if(time)x.time=time;
+ plEdit=null;saveT();renderTodo();
+}
 plBody.onkeydown=e=>{
+ if(e.target.id==="plEd"&&!e.isComposing){
+  if(e.key==="Enter")plSaveEdit(plEdit);else if(e.key==="Escape"){plEdit=null;plRender()}
+  return;
+ }
  if(e.target.id!=="plNew"||e.key!=="Enter"||e.isComposing)return;
  const raw=e.target.value.trim();if(!raw)return;
  const{time,text}=parseTime(raw),id=newId();
