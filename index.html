@@ -1018,6 +1018,20 @@ details.box-card summary{cursor:pointer}
  .tf-ring,.tf-badge{animation:none!important}
  .todo-fanfare,.tf-card{transition:none!important}
 }
+.pl-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.pl-bar strong{min-width:110px;text-align:center}
+.pl-bar .on,.pl-brush.on{outline:2px solid var(--green);outline-offset:1px}
+.pl-day{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.pl-day{grid-template-columns:minmax(0,1fr)}}
+.pl-row{display:grid;grid-template-columns:30px repeat(6,minmax(0,1fr));font-size:11px;color:var(--muted)}
+.pl-row span{align-self:center}.pl-head span{text-align:center}
+.pl-cell{height:26px;border:solid var(--line);border-width:0 1px 1px 0;touch-action:pan-y;cursor:pointer;user-select:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.pl-item{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pl-item input[type=checkbox]{width:auto}.pl-item select{width:auto;max-width:110px;font-size:12px}
+.pl-brush{flex:1;min-width:0;text-align:left;background:none;border:0;border-left:8px solid;border-radius:4px;padding:4px 8px;color:var(--ink);font:inherit;cursor:pointer}
+.pl-brush small{display:block;color:var(--muted)}
+.pl-wk{display:grid;grid-template-columns:70px minmax(0,1fr) 120px;gap:8px;align-items:center;padding:7px 0;font-size:13px}
+.pl-wk button{background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pl-track{display:flex;height:14px;background:var(--line);border-radius:4px;overflow:hidden}
 </style>
 </head>
 <body>
@@ -1035,6 +1049,7 @@ details.box-card summary{cursor:pointer}
 
 <div class="nav-group">
 <button class="nav active" id="homeNav">오늘 · 할 일</button>
+<button class="nav" id="planNav">플래너</button>
 <button class="nav" id="studyNav">과목 · 문제</button>
 <button class="nav" id="reviewNav"><span>오늘의 백지복습</span><b id="reviewCount">0</b></button>
 <button class="nav" id="wrongNav"><span>취약 문제</span><b id="weakCount">0</b></button>
@@ -1133,6 +1148,10 @@ details.box-card summary{cursor:pointer}
 </details>
 <div class="st-drop" id="stDrop"></div>
 </div>
+</div>
+<div id="planView" style="display:none">
+<div class="pl-bar"><button class="smallbtn" id="plD">데일리</button><button class="smallbtn" id="plW">위클리</button><span style="flex:1"></span><button class="smallbtn xs" id="plPrev" aria-label="이전">‹</button><strong id="plDate"></strong><button class="smallbtn xs" id="plNext" aria-label="다음">›</button><button class="smallbtn xs" id="plNow">오늘</button></div>
+<div id="plBody"></div>
 </div>
 <div id="studyView" style="display:none">
 <div class="sectionhead desktop-hide"><h2>과목 선택</h2></div>
@@ -1770,9 +1789,10 @@ $("modalback").onclick=e=>{if(e.target===$("modalback"))closeModal()};
 function setNav(id,bank){
  document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));$(id).classList.add("active");
  $("homeView").style.display=id==="homeNav"?"block":"none";
+ $("planView").style.display=id==="planNav"?"block":"none";
  $("studyView").style.display=id==="studyNav"?"block":"none";
  $("bankPanel").classList.toggle("active",!!bank);
- $("pageTitle").textContent={homeNav:"오늘",studyNav:"과목 · 문제",bankNav:"문제 관리"}[id]||"백지복습 노트";
+ $("pageTitle").textContent={homeNav:"오늘",studyNav:"과목 · 문제",planNav:"플래너",bankNav:"문제 관리"}[id]||"백지복습 노트";
  if(bank){$("bankSearch").value="";if(!editId){$("mSubj").value=sel;fillCh()}renderBankList()}
 }
 $("rvStart").onclick=()=>$("reviewNav").click();
@@ -2057,6 +2077,7 @@ async function swAdd(kind,min,start){
  const ok=await Promise.race([cloud(()=>setDoc(shDoc(),patch,{merge:true})),new Promise(r=>setTimeout(()=>r(true),4000))]);
  if(!ok)return -1;
  map[d]=nv;if(ns)SS[d]=ns;
+ if(kind==="study")plAuto(start,min);
  renderStudy(true);if(kind==="study")goalCheck(0);return 1;
 }
 // ---- 목표 달성 축하 (하루 한 번) ----
@@ -2503,6 +2524,7 @@ function renderFail(){
 }
 function renderTodo(){
  if(!tdDay)tdDay=today();
+ plRender();
  renderStudy();
  $("tdDate").textContent=dayLabel(tdDay);
  const sortFn=(a,b)=>(a.time||"99:99").localeCompare(b.time||"99:99")||a.id.localeCompare(b.id);
@@ -2614,6 +2636,112 @@ $("tdPrev").onclick=()=>{tdDay=addDays(tdDay||today(),-1);renderTodo()};
 $("tdNext").onclick=()=>{tdDay=addDays(tdDay||today(),1);renderTodo()};
 $("tdToday").onclick=()=>{tdDay=today();renderTodo()};
 
+// ---- 플래너: 10분 타임테이블 + 위클리 ----
+// 칸 값은 "과목|할일id" (스톱워치 자동 기록은 "|sw"), 칸 번호는 0~143
+let PL={},plOk=false,plMode="d",plSel=null,plDawn=false,plStroke=null;
+const plDoc=()=>doc(fs,"vaults",uid,"meta","planner");
+async function plLoad(){
+ try{const d=await getDoc(plDoc()),days=d.exists()?d.data().days||{}:{};PL={};for(const k in days)PL[k]=JSON.parse(days[k]);plOk=true}
+ catch(e){console.error("플래너 로드 실패:",e);plOk=false}
+}
+// 날짜별로 문자열 한 덩어리로 저장해야 지운 칸이 되살아나지 않는다
+const plSave=(...ds)=>cloud(()=>setDoc(plDoc(),{days:Object.fromEntries(ds.map(d=>[d,JSON.stringify(PL[d]||{})]))},{merge:true}));
+const plColor=n=>{const i=subjects.findIndex(s=>s.name===n);return i<0?"#7a7f87":`hsl(${(i*47+150)%360} 45% 42%)`};
+const plList=()=>T.filter(x=>x.date===tdDay).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
+function plAuto(start,min){
+ if(!plOk)return;
+ const a=new Date(start),d=fmt(a),from=a.getHours()*60+a.getMinutes(),to=Math.min(1440,from+min),m=PL[d]=PL[d]||{};
+ for(let i=Math.floor(from/10);i*10<to;i++)if(!m[i]&&Math.min(to,i*10+10)-Math.max(from,i*10)>=5)m[i]="|sw";
+ plSave(d);plRender();
+}
+const plWeek=()=>{const n=(new Date(tdDay+"T00:00:00").getDay()+6)%7;return Array.from({length:7},(_,i)=>addDays(tdDay,i-n))};
+function plRender(){
+ if(!tdDay)return;
+ $("plD").classList.toggle("on",plMode==="d");$("plW").classList.toggle("on",plMode==="w");
+ const w=plWeek();
+ $("plDate").textContent=plMode==="d"?dayLabel(tdDay):`${shortD(w[0])} ~ ${shortD(w[6])}`;
+ plMode==="d"?plDaily():plWeekly(w);
+}
+function plDaily(){
+ const l=plList(),m=PL[tdDay]||{},vals=Object.values(m),mins=id=>vals.filter(v=>v.split("|")[1]===id).length*10;
+ if(plSel!=="erase"&&!l.some(x=>x.id===plSel))plSel=l[0]?.id||"etc";
+ const brush=(id,title,sub,color)=>`<button class="pl-brush${plSel===id?" on":""}" data-brush="${id}" style="border-left-color:${color}">${title}<small>${sub}</small></button>`;
+ let list=l.map((x,i)=>`<div class="pl-item"><input type="checkbox" data-done="${x.id}" aria-label="완료"${x.done?" checked":""}>${brush(x.id,`${i+1}. ${x.done?`<s>${esc(x.text)}</s>`:esc(x.text)}`,`${x.time?fmtTimeKo(x.time)+", ":""}${fmtMin(mins(x.id))} 칠함`,plColor(x.subj))}<select data-subj="${x.id}" aria-label="과목"><option value="">과목 없음</option>${subjects.map(s=>`<option${s.name===x.subj?" selected":""}>${s.name}</option>`).join("")}</select></div>`).join("")||'<p class="subtle">이 날의 할 일이 없어요. 아래에 추가해 주세요.</p>';
+ list+=`<div class="pl-item">${brush("etc","할 일 없이 공부",fmtMin(mins("etc"))+" 칠함","#7a7f87")}${brush("erase","지우개","칠한 칸 지우기","var(--line-strong)")}</div><div class="td-add" style="margin-top:10px"><input id="plNew" placeholder="할 일 추가 후 Enter" aria-label="할 일 추가"></div>`;
+ const dawn=plDawn||Object.keys(m).some(k=>k<36);
+ let grid='<div class="pl-row pl-head"><span></span>'+[10,20,30,40,50,60].map(n=>`<span>${n}</span>`).join("")+"</div>";
+ for(let h=dawn?0:6;h<24;h++){
+  grid+=`<div class="pl-row"><span>${h}시</span>`;
+  for(let i=h*6;i<h*6+6;i++){
+   const v=m[i],[sj,id]=(v||"|").split("|"),n=l.findIndex(x=>x.id===id);
+   grid+=`<div class="pl-cell" data-slot="${i}"${v?` style="background:${plColor(sj)}" title="${esc(l[n]?.text||(id==="sw"?"스톱워치":id==="etc"?"할 일 없이 공부":"다른 날짜·삭제된 할 일"))}"`:""}>${v&&n>=0?n+1:""}</div>`;
+  }
+  grid+="</div>";
+ }
+ $("plBody").innerHTML=`<div class="pl-day"><div class="todo"><p class="subtle">할 일을 고른 뒤 칸을 누르거나 가로로 끌어 칠하세요. 합계 ${fmtMin(vals.length*10)}</p>${grid}${dawn?"":'<button class="smallbtn xs" id="plDawn" style="margin-top:8px">새벽 0~6시 보기</button>'}</div><div class="todo">${list}</div></div>`;
+}
+function plWeekly(w){
+ const by={},rows=w.map(d=>{const c={};Object.values(PL[d]||{}).forEach(v=>{const s=v.split("|")[0]||"과목 없음";c[s]=(c[s]||0)+10;by[s]=(by[s]||0)+10});return{d,c,sum:Object.values(c).reduce((a,b)=>a+b,0),l:T.filter(x=>x.date===d)}});
+ const max=Math.max(240,...rows.map(r=>r.sum)),total=rows.reduce((a,r)=>a+r.sum,0),sw=w.reduce((a,d)=>a+(SH[d]||0),0),top=Math.max(1,...Object.values(by));
+ const seg=(s,n,of)=>`<i title="${esc(s)} ${fmtMin(n)}" style="width:${n/of*100}%;background:${plColor(s)}"></i>`;
+ $("plBody").innerHTML=`<div class="todo"><p><b>타임테이블 ${fmtMin(total)}</b> <span class="subtle">순공부 기록 ${fmtMin(sw)}</span></p>${rows.map(r=>`<div class="pl-wk"><button data-day="${r.d}">${dayLabel(r.d).replace(" · 오늘","")}</button><div class="pl-track">${Object.entries(r.c).map(([s,n])=>seg(s,n,max)).join("")}</div><span>${fmtMin(r.sum)}, 할 일 ${r.l.filter(x=>x.done).length}/${r.l.length}</span></div>`).join("")}</div><div class="todo"><p><b>과목별 시간</b></p>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<div class="pl-wk"><span>${esc(s)}</span><div class="pl-track">${seg(s,n,top)}</div><span>${fmtMin(n)}</span></div>`).join("")||'<p class="subtle">이번 주에 칠한 칸이 아직 없어요.</p>'}</div>`;
+}
+function plPaint(c){
+ if(!c||plStroke.day!==tdDay)return;
+ const i=c.dataset.slot,m=PL[tdDay]=PL[tdDay]||{};
+ if(plSel==="erase"){delete m[i];c.style.background="";c.textContent=""}
+ else{const n=plList().findIndex(x=>x.id===plSel),sj=plList()[n]?.subj||"";m[i]=sj+"|"+plSel;c.style.background=plColor(sj);c.textContent=n<0?"":n+1}
+ plStroke.dirty=true;
+}
+const plBody=$("plBody");
+plBody.onpointerdown=e=>{
+ const c=e.target.closest(".pl-cell");if(!c||e.button)return;
+ if(!plOk)return toast("플래너를 불러오지 못해 저장이 잠겨 있어요. 새로고침해 주세요.");
+ plStroke={first:c,day:tdDay,dirty:false};
+ // 터치는 세로 스크롤일 수 있어서, 움직이거나 뗄 때 칠한다
+ if(e.pointerType==="mouse")plPaint(c);
+};
+addEventListener("pointermove",e=>{
+ if(!plStroke)return;
+ const c=document.elementFromPoint(e.clientX,e.clientY)?.closest(".pl-cell");
+ if(c&&c!==plStroke.first){plPaint(plStroke.first);plPaint(c)}
+});
+const plEnd=cancel=>{
+ if(!plStroke)return;
+ if(!cancel)plPaint(plStroke.first);
+ const{day,dirty}=plStroke;plStroke=null;
+ if(dirty){plSave(day);plRender()}
+};
+addEventListener("pointerup",()=>plEnd(false));addEventListener("pointercancel",()=>plEnd(true));
+plBody.onclick=e=>{
+ const b=e.target.closest("[data-brush],[data-day],#plDawn");if(!b)return;
+ if(b.id==="plDawn")plDawn=true;
+ else if(b.dataset.day){plMode="d";tdDay=b.dataset.day;return renderTodo()}
+ else plSel=b.dataset.brush;
+ plRender();
+};
+plBody.onchange=e=>{
+ const{done,subj}=e.target.dataset,x=T.find(y=>y.id===(done||subj));if(!x)return;
+ if(done)x.done=e.target.checked;
+ else{
+  x.subj=e.target.value;const ds=[];
+  for(const d in PL)for(const i in PL[d])if(PL[d][i].split("|")[1]===x.id){PL[d][i]=x.subj+"|"+x.id;if(!ds.includes(d))ds.push(d)}
+  if(ds.length&&plOk)plSave(...ds);
+ }
+ saveT();renderTodo();
+};
+plBody.onkeydown=e=>{
+ if(e.target.id!=="plNew"||e.key!=="Enter"||e.isComposing)return;
+ const raw=e.target.value.trim();if(!raw)return;
+ const{time,text}=parseTime(raw),id=newId();
+ T.push({id,date:tdDay,time,text,type:"review",cue:"",done:false});plSel=id;saveT();renderTodo();$("plNew").focus();
+};
+$("planNav").onclick=()=>{setNav("planNav",false);plRender()};
+$("plD").onclick=()=>{plMode="d";plRender()};$("plW").onclick=()=>{plMode="w";plRender()};
+const plMove=n=>{tdDay=addDays(tdDay||today(),n*(plMode==="w"?7:1));renderTodo()};
+$("plPrev").onclick=()=>plMove(-1);$("plNext").onclick=()=>plMove(1);
+$("plNow").onclick=()=>{tdDay=today();renderTodo()};
+
 // ---- Brain Dump ----
 const dumpDoc=()=>doc(fs,"vaults",uid,"meta","braindump");
 const saveD=()=>cloud(()=>setDoc(dumpDoc(),{items:D}));
@@ -2720,6 +2848,7 @@ async function start(code,remember){
   if(e.code==="permission-denied"){uid=null;LS.del("rq_code");return showLogin("접근 번호가 올바르지 않습니다.")}
   $("warn").textContent="클라우드 데이터를 불러오지 못해 저장이 잠겨 있습니다. 새로고침 후 다시 시도해 주세요.";$("warn").style.display="block";
  }
+ if(ready)await plLoad();
  renderSubjects();renderPath();updateTop();renderTodo();renderDump();$("loader").classList.add("hide");
 }
 $("loginBtn").onclick=()=>{
