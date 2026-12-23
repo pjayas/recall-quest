@@ -1018,20 +1018,41 @@ details.box-card summary{cursor:pointer}
  .tf-ring,.tf-badge{animation:none!important}
  .todo-fanfare,.tf-card{transition:none!important}
 }
-.pl-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.pl-bar strong{min-width:110px;text-align:center}
-.pl-bar .on,.pl-brush.on{outline:2px solid var(--green);outline-offset:1px}
-.pl-day{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-@media(max-width:860px){.pl-day{grid-template-columns:minmax(0,1fr)}}
-.pl-row{display:grid;grid-template-columns:30px repeat(6,minmax(0,1fr));font-size:11px;color:var(--muted)}
-.pl-row span{align-self:center}.pl-head span{text-align:center}
-.pl-cell{height:26px;border:solid var(--line);border-width:0 1px 1px 0;touch-action:pan-y;cursor:pointer;user-select:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
-.pl-item{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.pl-item input[type=checkbox]{width:auto}.pl-item select{width:auto;max-width:110px;font-size:12px}
-.pl-brush{flex:1;min-width:0;text-align:left;background:none;border:0;border-left:8px solid;border-radius:4px;padding:4px 8px;color:var(--ink);font:inherit;cursor:pointer}
-.pl-brush small{display:block;color:var(--muted)}
-.pl-wk{display:grid;grid-template-columns:70px minmax(0,1fr) 120px;gap:8px;align-items:center;padding:7px 0;font-size:13px}
+.pl-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.pl-seg{display:flex;padding:3px;border-radius:999px;background:var(--line);margin-right:auto}
+.pl-seg button{border:0;background:none;border-radius:999px;padding:7px 20px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
+.pl-seg button.on{background:var(--paper);color:var(--green);font-weight:700}
+.pl-bar strong{min-width:130px;text-align:center}
+.pl-day{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.pl-side{position:sticky;top:12px}
+@media(max-width:860px){.pl-day{grid-template-columns:minmax(0,1fr)}.pl-side{position:static;order:-1}}
+.pl-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-weight:700}
+.pl-title b{font-size:26px;color:var(--green);font-variant-numeric:tabular-nums}
+.pl-sheet{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.pl-row{display:grid;grid-template-columns:36px repeat(6,minmax(0,1fr));border-top:1px solid var(--line)}
+.pl-row:first-child{border-top:0}
+.pl-row>span{align-self:center;text-align:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pl-cell{position:relative;height:28px;border-left:1px dashed var(--line);touch-action:pan-y;cursor:crosshair;user-select:none}
+.pl-row>span+.pl-cell{border-left:1px solid var(--line-strong)}
+.pl-cell.on{box-shadow:inset 0 3px var(--paper),inset 0 -3px var(--paper)}
+.pl-cell.cont{border-left-color:transparent}
+.pl-cell.s{border-radius:7px 0 0 7px}.pl-cell.e{border-radius:0 7px 7px 0}.pl-cell.s.e{border-radius:7px}
+.pl-cell em{position:absolute;left:7px;top:6px;z-index:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-style:normal;font-weight:600;font-size:12px;line-height:16px;color:#1d2420;pointer-events:none}
+.pl-help{font-size:12px;color:var(--muted);margin:10px 0 0}
+.pl-item{display:flex;gap:10px;align-items:center;margin-bottom:8px;padding:6px 10px;border:1px solid var(--line);border-radius:12px}
+.pl-item:has(.on){border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.pl-item input[type=checkbox]{width:18px;height:18px;accent-color:var(--green)}
+.pl-item select{width:auto;max-width:112px;border:0;border-radius:999px;padding:4px 8px;background:var(--line);color:var(--ink);font-size:12px}
+.pl-brush{display:flex;gap:9px;align-items:center;flex:1;min-width:0;text-align:left;background:none;border:0;padding:4px 0;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.pl-brush i{flex:none;width:12px;height:28px;border-radius:4px}
+.pl-brush small{display:block;font-size:12px;color:var(--muted)}
+.pl-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pl-tools .pl-brush{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.pl-tools .pl-brush.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+#plNew{width:100%;box-sizing:border-box;margin-top:10px;padding:11px 14px;border:1px solid var(--line-strong);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit}
+.pl-wk{display:grid;grid-template-columns:70px minmax(0,1fr) 130px;gap:10px;align-items:center;padding:9px 0;font-size:13px;border-bottom:1px solid var(--line)}
 .pl-wk button{background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.pl-track{display:flex;height:14px;background:var(--line);border-radius:4px;overflow:hidden}
+.pl-track{display:flex;height:18px;background:var(--line);border-radius:6px;overflow:hidden}
 </style>
 </head>
 <body>
@@ -1150,7 +1171,7 @@ details.box-card summary{cursor:pointer}
 </div>
 </div>
 <div id="planView" style="display:none">
-<div class="pl-bar"><button class="smallbtn" id="plD">데일리</button><button class="smallbtn" id="plW">위클리</button><span style="flex:1"></span><button class="smallbtn xs" id="plPrev" aria-label="이전">‹</button><strong id="plDate"></strong><button class="smallbtn xs" id="plNext" aria-label="다음">›</button><button class="smallbtn xs" id="plNow">오늘</button></div>
+<div class="pl-bar"><div class="pl-seg"><button id="plD">데일리</button><button id="plW">위클리</button></div><button class="smallbtn xs" id="plPrev" aria-label="이전">‹</button><strong id="plDate"></strong><button class="smallbtn xs" id="plNext" aria-label="다음">›</button><button class="smallbtn xs" id="plNow">오늘</button></div>
 <div id="plBody"></div>
 </div>
 <div id="studyView" style="display:none">
@@ -2646,7 +2667,7 @@ async function plLoad(){
 }
 // 날짜별로 문자열 한 덩어리로 저장해야 지운 칸이 되살아나지 않는다
 const plSave=(...ds)=>cloud(()=>setDoc(plDoc(),{days:Object.fromEntries(ds.map(d=>[d,JSON.stringify(PL[d]||{})]))},{merge:true}));
-const plColor=n=>{const i=subjects.findIndex(s=>s.name===n);return i<0?"#7a7f87":`hsl(${(i*47+150)%360} 45% 42%)`};
+const plColor=n=>{const i=subjects.findIndex(s=>s.name===n);return i<0?"#c9ccc6":`hsl(${(i*47+140)%360} 55% 76%)`};
 const plList=()=>T.filter(x=>x.date===tdDay).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
 function plAuto(start,min){
  if(!plOk)return;
@@ -2665,20 +2686,22 @@ function plRender(){
 function plDaily(){
  const l=plList(),m=PL[tdDay]||{},vals=Object.values(m),mins=id=>vals.filter(v=>v.split("|")[1]===id).length*10;
  if(plSel!=="erase"&&!l.some(x=>x.id===plSel))plSel=l[0]?.id||"etc";
- const brush=(id,title,sub,color)=>`<button class="pl-brush${plSel===id?" on":""}" data-brush="${id}" style="border-left-color:${color}">${title}<small>${sub}</small></button>`;
- let list=l.map((x,i)=>`<div class="pl-item"><input type="checkbox" data-done="${x.id}" aria-label="완료"${x.done?" checked":""}>${brush(x.id,`${i+1}. ${x.done?`<s>${esc(x.text)}</s>`:esc(x.text)}`,`${x.time?fmtTimeKo(x.time)+", ":""}${fmtMin(mins(x.id))} 칠함`,plColor(x.subj))}<select data-subj="${x.id}" aria-label="과목"><option value="">과목 없음</option>${subjects.map(s=>`<option${s.name===x.subj?" selected":""}>${s.name}</option>`).join("")}</select></div>`).join("")||'<p class="subtle">이 날의 할 일이 없어요. 아래에 추가해 주세요.</p>';
- list+=`<div class="pl-item">${brush("etc","할 일 없이 공부",fmtMin(mins("etc"))+" 칠함","#7a7f87")}${brush("erase","지우개","칠한 칸 지우기","var(--line-strong)")}</div><div class="td-add" style="margin-top:10px"><input id="plNew" placeholder="할 일 추가 후 Enter" aria-label="할 일 추가"></div>`;
+ const brush=(id,title,sub,color)=>`<button class="pl-brush${plSel===id?" on":""}" data-brush="${id}"><i style="background:${color}"></i><span>${title}<small>${sub}</small></span></button>`;
+ const list=l.map(x=>`<div class="pl-item"><input type="checkbox" data-done="${x.id}" aria-label="완료"${x.done?" checked":""}>${brush(x.id,x.done?`<s>${esc(x.text)}</s>`:esc(x.text),`${x.time?fmtTimeKo(x.time)+", ":""}${fmtMin(mins(x.id))}`,plColor(x.subj))}<select data-subj="${x.id}" aria-label="과목"><option value="">과목 없음</option>${subjects.map(s=>`<option${s.name===x.subj?" selected":""}>${s.name}</option>`).join("")}</select></div>`).join("")||'<p class="subtle">이 날의 할 일이 없어요. 아래에 추가해 주세요.</p>';
  const dawn=plDawn||Object.keys(m).some(k=>k<36);
- let grid='<div class="pl-row pl-head"><span></span>'+[10,20,30,40,50,60].map(n=>`<span>${n}</span>`).join("")+"</div>";
+ let grid="";
  for(let h=dawn?0:6;h<24;h++){
-  grid+=`<div class="pl-row"><span>${h}시</span>`;
-  for(let i=h*6;i<h*6+6;i++){
-   const v=m[i],[sj,id]=(v||"|").split("|"),n=l.findIndex(x=>x.id===id);
-   grid+=`<div class="pl-cell" data-slot="${i}"${v?` style="background:${plColor(sj)}" title="${esc(l[n]?.text||(id==="sw"?"스톱워치":id==="etc"?"할 일 없이 공부":"다른 날짜·삭제된 할 일"))}"`:""}>${v&&n>=0?n+1:""}</div>`;
+  const a=h*6;grid+=`<div class="pl-row"><span>${h}</span>`;
+  for(let i=a;i<a+6;i++){
+   const v=m[i];if(!v){grid+=`<div class="pl-cell" data-slot="${i}"></div>`;continue}
+   const[sj,id]=v.split("|"),start=i===a||m[i-1]!==v,end=i===a+5||m[i+1]!==v;
+   const name=l.find(x=>x.id===id)?.text||(id==="sw"?"스톱워치":id==="etc"?"자율 공부":"지난 할 일");
+   let n=1;while(i+n<a+6&&m[i+n]===v)n++;
+   grid+=`<div class="pl-cell on${start?" s":" cont"}${end?" e":""}" data-slot="${i}" style="background:${plColor(sj)}" title="${esc(name)}">${start?`<em style="width:calc(${n*100}% - 12px)">${esc(name)}</em>`:""}</div>`;
   }
   grid+="</div>";
  }
- $("plBody").innerHTML=`<div class="pl-day"><div class="todo"><p class="subtle">할 일을 고른 뒤 칸을 누르거나 가로로 끌어 칠하세요. 합계 ${fmtMin(vals.length*10)}</p>${grid}${dawn?"":'<button class="smallbtn xs" id="plDawn" style="margin-top:8px">새벽 0~6시 보기</button>'}</div><div class="todo">${list}</div></div>`;
+ $("plBody").innerHTML=`<div class="pl-day"><div class="todo"><div class="pl-title"><span>타임테이블</span><b>${fmtMin(vals.length*10)}</b></div><div class="pl-sheet">${grid}</div><p class="pl-help">한 칸은 10분이에요. 할 일을 고르고 누르거나 가로로 끌어 칠하세요.</p>${dawn?"":'<button class="smallbtn xs" id="plDawn" style="margin-top:8px">새벽 0~6시 보기</button>'}</div><div class="todo pl-side"><div class="pl-title"><span>할 일</span><span class="subtle">${l.filter(x=>x.done).length}/${l.length} 완료</span></div>${list}<div class="pl-tools">${brush("etc","자율 공부",fmtMin(mins("etc")),"#c9ccc6")}${brush("erase","지우개","칸 지우기","var(--line-strong)")}</div><input id="plNew" placeholder="할 일을 적고 Enter" aria-label="할 일 추가"></div></div>`;
 }
 function plWeekly(w){
  const by={},rows=w.map(d=>{const c={};Object.values(PL[d]||{}).forEach(v=>{const s=v.split("|")[0]||"과목 없음";c[s]=(c[s]||0)+10;by[s]=(by[s]||0)+10});return{d,c,sum:Object.values(c).reduce((a,b)=>a+b,0),l:T.filter(x=>x.date===d)}});
@@ -2689,8 +2712,9 @@ function plWeekly(w){
 function plPaint(c){
  if(!c||plStroke.day!==tdDay)return;
  const i=c.dataset.slot,m=PL[tdDay]=PL[tdDay]||{};
- if(plSel==="erase"){delete m[i];c.style.background="";c.textContent=""}
- else{const n=plList().findIndex(x=>x.id===plSel),sj=plList()[n]?.subj||"";m[i]=sj+"|"+plSel;c.style.background=plColor(sj);c.textContent=n<0?"":n+1}
+ c.textContent="";
+ if(plSel==="erase"){delete m[i];c.className="pl-cell";c.style.background=""}
+ else{const sj=plList().find(x=>x.id===plSel)?.subj||"";m[i]=sj+"|"+plSel;c.className="pl-cell on";c.style.background=plColor(sj)}
  plStroke.dirty=true;
 }
 const plBody=$("plBody");
